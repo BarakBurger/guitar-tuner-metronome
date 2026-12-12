@@ -61,6 +61,15 @@ fi
 if [ "$IMAGES" = 1 ]; then
   IMG="$WORK/metadata/$LANG_TAG/images"
   mkdir -p "$IMG/phoneScreenshots"
+  # The listing text MUST travel with the images. Play's listings.update replaces the whole
+  # listing resource, so an images-only request wipes the title, the short description and the
+  # full description, silently and with a success message. That happened on 2026-12-12 and the
+  # text had to be dug out of a transcript. store/listing/<lang>/ is the source of truth.
+  if [ -d "store/listing/$LANG_TAG" ]; then
+    cp store/listing/$LANG_TAG/*.txt "$WORK/metadata/$LANG_TAG/" 2>/dev/null
+  else
+    echo "no store/listing/$LANG_TAG: refusing to upload images without the listing text"; exit 1
+  fi
   [ -f store/play-icon-512.png ] && cp store/play-icon-512.png "$IMG/icon.png"
   [ -f store/play-feature-graphic-1024x500.png ] && cp store/play-feature-graphic-1024x500.png "$IMG/featureGraphic.png"
   # Play wants 9:16 for phone screenshots, so these are the letterboxed set, not the raw grabs.
@@ -68,7 +77,7 @@ if [ "$IMAGES" = 1 ]; then
   echo "uploading store graphics: $(ls "$IMG" | tr '\n' ' ')and $((i-1)) phone screenshots"
   (cd "$WORK" && fastlane supply --package_name $PKG --json_key "$KEY" --metadata_path "$WORK/metadata" \
     --track $TRACK --version_code $CODE \
-    --skip_upload_apk true --skip_upload_aab true --skip_upload_metadata true \
+    --skip_upload_apk true --skip_upload_aab true --skip_upload_metadata false \
     --skip_upload_changelogs true --skip_upload_images false --skip_upload_screenshots false)
   echo "PLAY_IMAGES_OK"
   exit 0

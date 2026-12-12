@@ -1,0 +1,27 @@
+Five tools for practising, in one app. All of it free, with nothing held back behind a payment.
+
+TUNER
+Live pitch detection from the microphone, accurate to within a couple of cents. Guitar standard, drop D, half and full step down, open G, open D and DADGAD. Four and five string bass. Ukulele. Or chromatic, which names whatever you play. The reference pitch runs from 415 to 466 Hz for playing with older instruments. A drone is built in for tuning by ear.
+
+METRONOME
+30 to 300 BPM. One to twelve beats in the bar, accented first beat, and quarters, eighths, triplets or sixteenths. Tap the tempo if you would rather feel it than set it. The clicks are scheduled on the audio clock rather than a timer, so it does not drift.
+
+RIFF TRAINER
+Twenty two exercises as tablature that plays back at your tempo, with a count-in, an optional click and a playhead that walks across the tab. Technical drills, nine riffs written for this app, and pieces whose copyright has expired: Ode to Joy, the first section of Fuer Elise, the Moonlight Sonata arpeggio, Bach's Prelude in C, the Minuet in G, the Canon in D bass, Greensleeves. You can paste your own tablature too.
+
+CHORD CHANGES
+Type a progression, Am F C G, and it counts you through it. The next shape stays on screen the whole time with a beat countdown, because the change is the part that needs practising, not the chord.
+
+INTERVAL TRAINER
+Two notes, name the distance. Five common intervals or all twelve, upwards, downwards or mixed.
+
+CHORD BOOK
+Search by name, Cmaj7, F#m, Bb7, Asus4, or pick a root and a type. Open and barre shapes with the notes and playback.
+
+SIXTEEN LANGUAGES
+English, Arabic, German, Spanish, French, Hebrew, Hindi, Indonesian, Italian, Japanese, Korean, Portuguese, Russian, Turkish, Ukrainian and Chinese.
+
+WHAT IT DOES NOT DO
+No account. No adverts. No tracking. No server: everything runs on your phone and it works with no connection at all. The microphone is read on your device, never recorded and never sent anywhere.
+
+Tablature of copyrighted songs needs a licence from the music publisher, so none is included. The exercises are original or out of copyright, and you can paste your own.
