@@ -163,6 +163,25 @@ const PROMPTS = [
   'At an easel in an art class, paint on my hands, caught between brushstrokes.',
 ];
 
+// The link to cmein.com appears in the browser and never inside the iOS or Android build.
+// Barak's call, and a sound one: a free utility whose main outbound link is a commercial site
+// is what store review treats as an advert wrapped in an app. On the web nobody is reviewing it.
+function isNativeApp() {
+  try {
+    if (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function') {
+      return window.Capacitor.isNativePlatform();
+    }
+    // Capacitor serves the bundle from capacitor://localhost on iOS and https://localhost on
+    // Android. A dev server on http://localhost is not the app.
+    if (location.protocol === 'capacitor:') return true;
+    return location.protocol === 'https:' && location.hostname === 'localhost';
+  } catch {
+    return true;   // if it cannot be told, assume the app and show nothing
+  }
+}
+
+if (!isNativeApp()) document.getElementById('promo-link').hidden = false;
+
 const promptEl = document.getElementById('promo-prompt');
 let promptIndex = Math.floor(Math.random() * PROMPTS.length);
 

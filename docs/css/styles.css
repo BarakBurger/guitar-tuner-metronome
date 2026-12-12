@@ -526,6 +526,13 @@ body {
 
 .promo-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
 
+.promo-link {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  font-size: 14px; font-weight: 500; color: var(--accent);
+  text-decoration: none; min-height: 44px;
+}
+.promo-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
 .promo-next {
   font: inherit; font-size: 13px;
   background: none; border: none; color: var(--text-faint);
@@ -534,12 +541,7 @@ body {
 }
 .promo-next:hover { color: var(--text-dim); }
 
-.promo-link {
-  display: inline-flex; align-items: center; gap: var(--space-2);
-  font-size: 14px; font-weight: 500; color: var(--accent);
-  text-decoration: none; min-height: 44px;
-}
-.promo-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
 
 /* The wordmark carries the app's full name, so it is set smaller than a brand
    mark would be and the ampersand is dimmed to keep the two halves readable. */
