@@ -205,6 +205,50 @@ function isPublicWeb() {
   }
 }
 
+// Flip a store to true on the day its app is actually released. Both badges already carry
+// the real store URL, so nothing else changes: the "Coming soon" pill disappears and the
+// badge starts navigating. A badge that links to a store page which does not exist yet is
+// worse than one that visibly waits, which is why they start disabled.
+const STORE_LIVE = { ios: false, android: false };
+
+// Visitor counting for music.cmein.com. GitHub Pages keeps no server logs, so a count has to
+// come from the page itself. This is the cmein.com GA4 property, which means the subdomain
+// shows up there under hostname music.cmein.com with no new account and no new stream.
+//
+// It is OFF until Barak says otherwise, because turning it on changes what the About box can
+// honestly claim: the app says "no account, no tracking and no server", and that stays true
+// inside the app either way (isPublicWeb gates this, exactly like the CMeIn strip), but on the
+// website the sentence would need a line about the visit count, and GA4 cookies bring a consent
+// banner with them in the EU. One word and this becomes true, plus the wording in privacy.html.
+const ANALYTICS = { enabled: false, id: 'G-RMYCTZSXJY' };
+
+function startAnalytics() {
+  if (!ANALYTICS.enabled || !isPublicWeb()) return;
+  const s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ANALYTICS.id;
+  document.head.appendChild(s);
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', ANALYTICS.id, { anonymize_ip: true });
+}
+
+startAnalytics();
+
+const stores = document.getElementById('stores');
+
+if (isPublicWeb()) {
+  stores.hidden = false;
+  for (const [key, id] of [['ios', 'store-ios'], ['android', 'store-android']]) {
+    const badge = document.getElementById(id);
+    if (STORE_LIVE[key]) continue;
+    badge.setAttribute('aria-disabled', 'true');
+    badge.removeAttribute('href');
+    badge.addEventListener('click', (e) => e.preventDefault());
+  }
+}
+
 const promo = document.getElementById('promo');
 
 if (isPublicWeb()) {

@@ -21,4 +21,13 @@ end
 
 post_install do |installer|
   assertDeploymentTarget(installer)
+  # Apple reads the MINIMUM deployment target across the whole bundle, pods included. The pod
+  # targets were generated at 14.0 and kept it after the Podfile moved to 15.0, so the upload
+  # reported 14.0 and tripped ITMS-90068. Forcing it here means a stale Pods project can never
+  # drag the shipped target back down again.
+  installer.pods_project.targets.each do |t|
+    t.build_configurations.each do |config|
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+    end
+  end
 end

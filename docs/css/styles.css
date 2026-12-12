@@ -116,8 +116,8 @@ body {
 .shell {
   min-height: 100dvh;
   display: grid;
-  grid-template-areas: "topbar" "main" "promo";
-  grid-template-rows: auto 1fr auto;
+  grid-template-areas: "topbar" "main" "stores" "promo";
+  grid-template-rows: auto 1fr auto auto;
   padding-bottom: calc(var(--nav-h) + var(--space-4) + env(safe-area-inset-bottom, 0px));
 }
 
@@ -421,9 +421,9 @@ body {
 
 @media (min-width: 1024px) {
   .shell {
-    grid-template-areas: "topbar topbar" "nav main" "nav promo";
+    grid-template-areas: "topbar topbar" "nav main" "nav stores" "nav promo";
     grid-template-columns: 232px 1fr;
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto auto auto 1fr;
     padding-bottom: 0;
   }
   .topbar { max-width: none; padding-inline: var(--space-6); }
@@ -638,3 +638,68 @@ body {
 [dir="rtl"] .textarea { direction: ltr; }
 [dir="rtl"] .tab-labels { left: auto; right: 0; }
 [dir="rtl"] .promo-prompt { border-left: none; border-right: 3px solid var(--accent); }
+
+/* ============================ STORE STRIP (public web only) ============================
+   Shown on music.cmein.com, never inside the packaged app, which is the app itself and has
+   nowhere to send you. Both badges carry their real store URL already, so releasing an app
+   is one word in js/app.js (STORE_LIVE) rather than an edit here. Until then they read
+   "Coming soon" and do not navigate, because a badge that 404s is worse than one that waits. */
+.stores {
+  grid-area: stores;
+  width: 100%; max-width: 560px; margin: 0 auto;
+  padding: var(--space-6) var(--space-4) var(--space-4);
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+.stores-title {
+  font-family: var(--font-display); font-weight: 400; font-size: 22px;
+  margin: 0 0 var(--space-2); color: var(--text);
+}
+.stores-note {
+  margin: 0 auto var(--space-5); max-width: 42ch;
+  color: var(--text-dim); font-size: 14px; line-height: 1.5;
+}
+.stores-row {
+  display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: center;
+}
+.stores-row > * { min-width: 0; }
+
+.store-badge {
+  position: relative;
+  flex: 1 1 200px; max-width: 260px;
+  display: flex; align-items: center; gap: var(--space-3);
+  min-height: 60px; padding: var(--space-3) var(--space-4);
+  background: var(--surface); color: var(--text);
+  border: 1px solid var(--border); border-radius: 14px;
+  text-decoration: none; text-align: left;
+  transition: border-color var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+.store-badge-text { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.store-badge-sub { font-size: 11px; color: var(--text-faint); letter-spacing: .02em; }
+.store-badge-name { font-size: 17px; font-weight: 600; }
+
+/* The waiting state. aria-disabled rather than a removed href, so the badge keeps its name in
+   the accessibility tree and a screen reader hears what is coming rather than nothing. */
+.store-badge[aria-disabled="true"] { cursor: default; opacity: .72; }
+.store-badge[aria-disabled="true"]:hover { border-color: var(--border); transform: none; }
+.store-badge:not([aria-disabled="true"]):hover { border-color: var(--accent); transform: translateY(-1px); }
+.store-badge:not([aria-disabled="true"]):active { transform: translateY(0); }
+
+.store-soon {
+  position: absolute; top: -9px; inset-inline-end: 12px;
+  font-size: 10px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent);
+  border: 1px solid var(--border);
+}
+.store-badge:not([aria-disabled="true"]) .store-soon { display: none; }
+
+/* An LTR island: the badge reads logo, then text, in every language, because the store names
+   themselves stay in English. Only the "Coming soon" pill follows the reading direction. */
+[dir="rtl"] .store-badge { direction: ltr; text-align: left; }
+[dir="rtl"] .stores-title, [dir="rtl"] .stores-note { direction: rtl; }
+
+@media (prefers-reduced-motion: reduce) {
+  .store-badge { transition: none; }
+  .store-badge:not([aria-disabled="true"]):hover { transform: none; }
+}

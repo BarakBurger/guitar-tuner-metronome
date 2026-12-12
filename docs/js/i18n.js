@@ -215,6 +215,13 @@ export const CATALOGUE = { en: {
   'about.privacy': 'Privacy',
   'about.source': 'Source on GitHub',
   'about.close': 'Close',
+
+  // store strip (public web only)
+  'store.title': "Get the app",
+  'store.note': "The same five tools on your phone, offline, with nothing to sign up for.",
+  'store.on': "Download on the",
+  'store.get': "Get it on",
+  'store.soon': "Coming soon",
 }, he: {
   "nav.tuner": "מצמד",
   "nav.metronome": "מטרונום",
@@ -390,6 +397,13 @@ export const CATALOGUE = { en: {
   "about.privacy": "פרטיות",
   "about.source": "הקוד בגיטהאב",
   "about.close": "סגור",
+
+  // store strip (public web only)
+  'store.title': "להוריד את האפליקציה",
+  'store.note': "אותם חמישה כלים בטלפון, בלי אינטרנט ובלי הרשמה.",
+  'store.on': "להורדה מ",
+  'store.get': "זמין ב",
+  'store.soon': "בקרוב",
 }, es: {
   "about.close": "Cerrar",
   "about.copyright": "El entrenador de riffs trae ejercicios originales y melodías tradicionales libres de derechos. Las tablaturas de canciones con derechos necesitan una licencia de la editorial, así que no hay ninguna. Pega la tuya.",
@@ -565,6 +579,13 @@ export const CATALOGUE = { en: {
   "type.min": "Menor",
   "type.min7": "Séptima menor",
   "type.sus4": "Cuarta suspendida",
+
+  // store strip (public web only)
+  'store.title': "Consigue la app",
+  'store.note': "Las mismas cinco herramientas en tu móvil, sin conexión y sin registro.",
+  'store.on': "Descárgala en el",
+  'store.get': "Disponible en",
+  'store.soon': "Muy pronto",
 }, fr: {
   "about.close": "Fermer",
   "about.copyright": "L'entraîneur de riffs propose des exercices originaux et des airs traditionnels libres de droits. Les tablatures de chansons protégées demandent une licence de l'éditeur, il n'y en a donc aucune. Collez les vôtres.",
@@ -740,6 +761,13 @@ export const CATALOGUE = { en: {
   "type.min": "Mineur",
   "type.min7": "Septième mineure",
   "type.sus4": "Quarte suspendue",
+
+  // store strip (public web only)
+  'store.title': "Obtenir l'application",
+  'store.note': "Les mêmes cinq outils sur ton téléphone, hors ligne, sans inscription.",
+  'store.on': "Télécharger dans",
+  'store.get': "Disponible sur",
+  'store.soon': "Bientôt",
 }, de: {
   "about.close": "Schließen",
   "about.copyright": "Der Riff-Trainer enthält eigene Übungen und traditionelle Melodien, deren Urheberrecht abgelaufen ist. Tabulaturen geschützter Lieder brauchen eine Lizenz des Verlags, deshalb ist keine dabei. Füge stattdessen deine eigene ein.",
@@ -915,6 +943,13 @@ export const CATALOGUE = { en: {
   "type.min": "Moll",
   "type.min7": "Mollseptakkord",
   "type.sus4": "Vorhaltsquarte",
+
+  // store strip (public web only)
+  'store.title': "App holen",
+  'store.note': "Dieselben fünf Werkzeuge auf dem Handy, offline, ohne Anmeldung.",
+  'store.on': "Laden im",
+  'store.get': "Jetzt bei",
+  'store.soon': "Demnächst",
 }, it: {
   "about.close": "Chiudi",
   "about.copyright": "L'allenatore di riff contiene esercizi originali e melodie tradizionali il cui diritto d'autore è scaduto. Le tablature di canzoni protette richiedono una licenza dell'editore, quindi non ce n'è nessuna. Incolla la tua.",
@@ -1090,6 +1125,13 @@ export const CATALOGUE = { en: {
   "type.min": "Minore",
   "type.min7": "Settima minore",
   "type.sus4": "Quarta sospesa",
+
+  // store strip (public web only)
+  'store.title': "Scarica l'app",
+  'store.note': "Gli stessi cinque strumenti sul telefono, offline, senza registrazione.",
+  'store.on': "Scarica su",
+  'store.get': "Disponibile su",
+  'store.soon': "Prossimamente",
 }, pt: {
   "about.close": "Fechar",
   "about.copyright": "O treino de riffs traz exercícios originais e melodias tradicionais cujos direitos já expiraram. Tablaturas de músicas protegidas precisam de licença da editora, então não há nenhuma. Cole a sua.",
@@ -1265,6 +1307,13 @@ export const CATALOGUE = { en: {
   "type.min": "Menor",
   "type.min7": "Sétima menor",
   "type.sus4": "Quarta suspensa",
+
+  // store strip (public web only)
+  'store.title': "Baixar o app",
+  'store.note': "As mesmas cinco ferramentas no celular, offline, sem cadastro.",
+  'store.on': "Baixar na",
+  'store.get': "Disponível no",
+  'store.soon': "Em breve",
 }, ru: {
   "about.close": "Закрыть",
   "about.copyright": "В тренажёре риффов собственные упражнения и традиционные мелодии, срок авторских прав на которые истёк. Табулатуры защищённых песен требуют лицензии издателя, поэтому их здесь нет. Вставьте свою.",
@@ -1440,6 +1489,13 @@ export const CATALOGUE = { en: {
   "type.min": "Минор",
   "type.min7": "Малый минорный септаккорд",
   "type.sus4": "Задержанная кварта",
+
+  // store strip (public web only)
+  'store.title': "Скачать приложение",
+  'store.note': "Те же пять инструментов на телефоне, офлайн и без регистрации.",
+  'store.on': "Загрузите в",
+  'store.get': "Доступно в",
+  'store.soon': "Скоро",
 }, uk: {
   "about.close": "Закрити",
   "about.copyright": "У тренажері рифів власні вправи і традиційні мелодії, термін авторських прав на які минув. Табулатури захищених пісень потребують ліцензії видавця, тому їх тут немає. Вставте свою.",
@@ -1615,6 +1671,13 @@ export const CATALOGUE = { en: {
   "type.min": "Мінор",
   "type.min7": "Малий мінорний септакорд",
   "type.sus4": "Затримана кварта",
+
+  // store strip (public web only)
+  'store.title': "Завантажити застосунок",
+  'store.note': "Ті самі п’ять інструментів на телефоні, офлайн і без реєстрації.",
+  'store.on': "Завантажити в",
+  'store.get': "Доступно в",
+  'store.soon': "Незабаром",
 }, tr: {
   "about.close": "Kapat",
   "about.copyright": "Rif çalışmasında özgün alıştırmalar ve telif hakkı sona ermiş geleneksel ezgiler var. Telifli şarkıların tablatürleri yayıncıdan lisans ister, bu yüzden hiçbiri yok. Kendinizinkini yapıştırın.",
@@ -1790,6 +1853,13 @@ export const CATALOGUE = { en: {
   "type.min": "Minör",
   "type.min7": "Minör 7'li",
   "type.sus4": "Askıda 4'lü",
+
+  // store strip (public web only)
+  'store.title': "Uygulamayı al",
+  'store.note': "Aynı beş araç telefonunda, çevrimdışı ve kayıt olmadan.",
+  'store.on': "İndir",
+  'store.get': "Şuradan indir",
+  'store.soon': "Çok yakında",
 }, id: {
   "about.close": "Tutup",
   "about.copyright": "Latihan riff berisi latihan asli dan lagu tradisional yang hak ciptanya sudah habis. Tablatur lagu berhak cipta memerlukan lisensi dari penerbit musik, jadi tidak ada satu pun di sini. Tempel saja milik Anda.",
@@ -1965,6 +2035,13 @@ export const CATALOGUE = { en: {
   "type.min": "Minor",
   "type.min7": "Minor 7",
   "type.sus4": "Sus 4",
+
+  // store strip (public web only)
+  'store.title': "Dapatkan aplikasinya",
+  'store.note': "Lima alat yang sama di ponselmu, offline, tanpa perlu mendaftar.",
+  'store.on': "Unduh di",
+  'store.get': "Dapatkan di",
+  'store.soon': "Segera hadir",
 }, ar: {
   "about.close": "إغلاق",
   "about.copyright": "يحتوي مدرب الريفات على تمارين أصلية وألحان تقليدية انتهت حقوق نشرها. تابلاتور الأغاني المحمية يحتاج ترخيصاً من الناشر، لذلك لا يوجد منه شيء هنا. الصق ما لديك بدلاً من ذلك.",
@@ -2140,6 +2217,13 @@ export const CATALOGUE = { en: {
   "type.min": "صغير",
   "type.min7": "سابعة صغيرة",
   "type.sus4": "رابعة معلقة",
+
+  // store strip (public web only)
+  'store.title': "حمّل التطبيق",
+  'store.note': "نفس الأدوات الخمس على هاتفك، بدون إنترنت وبدون تسجيل.",
+  'store.on': "حمّله من",
+  'store.get': "احصل عليه من",
+  'store.soon': "قريباً",
 }, ja: {
   "about.close": "閉じる",
   "about.copyright": "リフトレーナーには、オリジナルの練習曲と著作権が切れた伝統曲が入っています。著作権のある曲のタブ譜には出版社のライセンスが必要なため、一つも含めていません。自分のものを貼り付けてお使いください。",
@@ -2315,6 +2399,13 @@ export const CATALOGUE = { en: {
   "type.min": "マイナー",
   "type.min7": "マイナーセブンス",
   "type.sus4": "サスフォー",
+
+  // store strip (public web only)
+  'store.title': "アプリを入手",
+  'store.note': "スマホでも同じ5つのツールを、オフラインで、登録なしに。",
+  'store.on': "ダウンロード",
+  'store.get': "入手先",
+  'store.soon': "近日公開",
 }, zh: {
   "about.close": "关闭",
   "about.copyright": "riff 训练里收录的是原创练习和版权已过期的传统曲调。受版权保护的歌曲六线谱需要出版方授权，所以一首都没有收。你可以粘贴自己的。",
@@ -2490,6 +2581,13 @@ export const CATALOGUE = { en: {
   "type.min": "小三和弦",
   "type.min7": "小七和弦",
   "type.sus4": "挂四和弦",
+
+  // store strip (public web only)
+  'store.title': "获取应用",
+  'store.note': "同样的五个工具，装进手机，离线可用，无需注册。",
+  'store.on': "下载",
+  'store.get': "下载",
+  'store.soon': "即将推出",
 }, ko: {
   "about.close": "닫기",
   "about.copyright": "리프 훈련에는 직접 만든 연습곡과 저작권이 소멸한 전통 선율이 들어 있습니다. 저작권이 있는 곡의 타브는 출판사의 허락이 필요해서 하나도 넣지 않았습니다. 대신 직접 붙여넣어 쓰세요.",
@@ -2665,6 +2763,13 @@ export const CATALOGUE = { en: {
   "type.min": "마이너",
   "type.min7": "마이너 7",
   "type.sus4": "서스포",
+
+  // store strip (public web only)
+  'store.title': "앱 받기",
+  'store.note': "같은 다섯 가지 도구를 휴대폰에서, 오프라인으로, 가입 없이.",
+  'store.on': "다운로드",
+  'store.get': "다운로드",
+  'store.soon': "곧 출시",
 }, hi: {
   "about.close": "बंद करें",
   "about.copyright": "रिफ़ अभ्यास में मौलिक अभ्यास और ऐसी पारंपरिक धुनें हैं जिनका कॉपीराइट समाप्त हो चुका है। कॉपीराइट वाले गानों के टैब के लिए प्रकाशक से अनुमति चाहिए, इसलिए एक भी शामिल नहीं है। उसकी जगह अपना टैब चिपकाएँ।",
@@ -2840,6 +2945,12 @@ export const CATALOGUE = { en: {
   "type.min": "माइनर",
   "type.min7": "माइनर सातवाँ",
   "type.sus4": "सस्पेंडेड चौथा",
+  // store strip (public web only)
+  'store.title': "ऐप पाएँ",
+  'store.note': "वही पाँच टूल आपके फ़ोन पर, ऑफ़लाइन, बिना किसी साइन अप के।",
+  'store.on': "डाउनलोड करें",
+  'store.get': "इस पर पाएँ",
+  'store.soon': "जल्द आ रहा है",
 } };
 
 let current = 'en';
@@ -2898,3 +3009,4 @@ export function translateDom(root = document) {
 }
 
 if (typeof document !== 'undefined') setLanguage(detect());
+
