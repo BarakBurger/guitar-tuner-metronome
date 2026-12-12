@@ -14,16 +14,16 @@
 </head>
 <body>
 
-<a class="skip-link" href="#tool-heading">Skip to the tool</a>
+<a class="skip-link" href="#tool-heading" data-i18n="shell.skip">Skip to the tool</a>
 
 <div class="shell">
 
   <header class="topbar">
     <span class="wordmark">Guitar&nbsp;Tuner <span class="wordmark-amp">&amp;</span> Metronome</span>
-    <button type="button" class="ghost-btn" id="about-btn" aria-haspopup="dialog">About</button>
+    <button type="button" class="ghost-btn" id="about-btn" aria-haspopup="dialog" data-i18n="shell.about">About</button>
   </header>
 
-  <nav class="nav" aria-label="Tools">
+  <nav class="nav" aria-label="Tools" data-i18n-attr="aria-label:nav.label">
     <ul class="nav-list" id="nav-list"></ul>
   </nav>
 
@@ -35,69 +35,69 @@
       <div class="card tuner-card">
         <div class="row row-wrap">
           <label class="field">
-            <span class="field-label">Tuning</span>
+            <span class="field-label" data-i18n="tuner.tuning">Tuning</span>
             <select id="tuning-select" class="select"></select>
           </label>
           <label class="field">
             <span class="field-label">Reference A<sub>4</sub></span>
             <span class="stepper">
-              <button type="button" class="step-btn" id="a4-down" aria-label="Lower the reference pitch by one hertz">&minus;</button>
+              <button type="button" class="step-btn" id="a4-down" aria-label="Lower the reference pitch by one hertz" data-i18n-attr="aria-label:tuner.lower">&minus;</button>
               <output class="stepper-value" id="a4-value" for="a4-down a4-up">440 Hz</output>
-              <button type="button" class="step-btn" id="a4-up" aria-label="Raise the reference pitch by one hertz">+</button>
+              <button type="button" class="step-btn" id="a4-up" aria-label="Raise the reference pitch by one hertz" data-i18n-attr="aria-label:tuner.raise">+</button>
             </span>
           </label>
         </div>
 
         <div class="readout" id="tuner-readout" data-idle="true">
-          <p class="readout-note" id="tuner-note" aria-hidden="true">no signal</p>
+          <p class="readout-note" id="tuner-note" aria-hidden="true" data-i18n="tuner.nosignal">no signal</p>
           <p class="readout-freq num" id="tuner-freq" aria-hidden="true"></p>
         </div>
 
-        <div class="meter" id="tuner-meter" role="img" aria-label="Tuning meter. Not listening yet.">
+        <div class="meter" id="tuner-meter" role="img" aria-label="Tuning meter. Not listening yet." data-i18n-attr="aria-label:tuner.meter.idle">
           <div class="meter-scale">
             <span class="tick tick-edge"></span><span class="tick"></span>
             <span class="tick tick-center"></span>
             <span class="tick"></span><span class="tick tick-edge"></span>
           </div>
           <div class="meter-needle" id="tuner-needle"></div>
-          <div class="meter-labels"><span>&minus;50</span><span>cents</span><span>+50</span></div>
+          <div class="meter-labels"><span>&minus;50</span><span data-i18n="tuner.cents">cents</span><span>+50</span></div>
         </div>
 
-        <p class="verdict" id="tuner-verdict" aria-live="polite">Press Listen and play one string at a time.</p>
+        <p class="verdict" id="tuner-verdict" aria-live="polite" data-i18n="tuner.press">Press Listen and play one string at a time.</p>
 
         <div class="row row-center">
-          <button type="button" class="btn btn-primary" id="tuner-toggle">Listen</button>
+          <button type="button" class="btn btn-primary" id="tuner-toggle" data-i18n="tuner.listen">Listen</button>
         </div>
 
         <p class="error-text" id="tuner-error" role="alert" hidden></p>
 
         <ul class="strings" id="string-list"></ul>
-        <p class="hint">The microphone is read on your device and never leaves it. Nothing is recorded, stored or sent anywhere.</p>
+        <p class="hint" data-i18n="tuner.privacy">The microphone is read on your device and never leaves it. Nothing is recorded, stored or sent anywhere.</p>
       </div>
 
       <div class="card">
-        <h2 class="card-title">Drone</h2>
-        <p class="lede">A steady reference pitch to tune against by ear, or to practise intonation over.</p>
-        <div class="pitch-grid" id="pitch-grid" role="group" aria-label="Reference pitch"></div>
+        <h2 class="card-title" data-i18n="drone.title">Drone</h2>
+        <p class="lede" data-i18n="drone.lede">A steady reference pitch to tune against by ear, or to practise intonation over.</p>
+        <div class="pitch-grid" id="pitch-grid" role="group" aria-label="Reference pitch" data-i18n-attr="aria-label:drone.pitch"></div>
 
         <div class="row row-wrap">
           <label class="field">
-            <span class="field-label">Octave</span>
+            <span class="field-label" data-i18n="drone.octave">Octave</span>
             <select id="drone-octave" class="select">
               <option value="2">2</option><option value="3" selected>3</option>
               <option value="4">4</option><option value="5">5</option>
             </select>
           </label>
           <label class="field">
-            <span class="field-label">Tone</span>
+            <span class="field-label" data-i18n="drone.tone">Tone</span>
             <select id="drone-wave" class="select">
-              <option value="sine">Pure (sine)</option>
-              <option value="triangle" selected>Soft (triangle)</option>
-              <option value="sawtooth">Rich (saw)</option>
+              <option value="sine" data-i18n="drone.sine">Pure (sine)</option>
+              <option value="triangle" selected data-i18n="drone.triangle">Soft (triangle)</option>
+              <option value="sawtooth" data-i18n="drone.saw">Rich (saw)</option>
             </select>
           </label>
           <label class="field">
-            <span class="field-label">Volume</span>
+            <span class="field-label" data-i18n="drone.volume">Volume</span>
             <input type="range" id="drone-vol" class="slider slider-sm" min="0" max="100" value="45">
           </label>
         </div>
@@ -105,7 +105,7 @@
         <div class="row row-center">
           <button type="button" class="btn btn-quiet btn-wide" id="drone-toggle">Play</button>
         </div>
-        <p class="verdict" id="drone-status" aria-live="polite">Silent.</p>
+        <p class="verdict" id="drone-status" aria-live="polite" data-i18n="drone.silent">Silent.</p>
       </div>
     </section>
 
@@ -114,24 +114,24 @@
       <div class="card">
         <div class="bpm-block">
           <output class="bpm num" id="bpm-value" for="bpm-slider">100</output>
-          <span class="bpm-unit">BPM</span>
+          <span class="bpm-unit" data-i18n="metro.bpm">BPM</span>
           <p class="bpm-name" id="bpm-name">Andante</p>
         </div>
 
         <div class="row row-center">
-          <button type="button" class="step-btn step-btn-lg" id="bpm-down" aria-label="Slower by one beat per minute">&minus;</button>
+          <button type="button" class="step-btn step-btn-lg" id="bpm-down" aria-label="Slower by one beat per minute" data-i18n-attr="aria-label:metro.slower">&minus;</button>
           <label class="slider-wrap">
             <span class="sr-only">Tempo in beats per minute</span>
             <input type="range" id="bpm-slider" class="slider" min="30" max="300" step="1" value="100">
           </label>
-          <button type="button" class="step-btn step-btn-lg" id="bpm-up" aria-label="Faster by one beat per minute">+</button>
+          <button type="button" class="step-btn step-btn-lg" id="bpm-up" aria-label="Faster by one beat per minute" data-i18n-attr="aria-label:metro.faster">+</button>
         </div>
 
-        <div class="beats" id="beat-dots" role="img" aria-label="Beats in the bar"></div>
+        <div class="beats" id="beat-dots" role="img" aria-label="Beats in the bar" data-i18n-attr="aria-label:metro.bar.label"></div>
 
         <div class="row row-wrap">
           <label class="field">
-            <span class="field-label">Beats per bar</span>
+            <span class="field-label" data-i18n="metro.beats">Beats per bar</span>
             <select id="beats-select" class="select">
               <option>1</option><option>2</option><option>3</option>
               <option selected>4</option><option>5</option><option>6</option>
@@ -139,21 +139,21 @@
             </select>
           </label>
           <label class="field">
-            <span class="field-label">Subdivision</span>
+            <span class="field-label" data-i18n="metro.subdivision">Subdivision</span>
             <select id="subdiv-select" class="select">
-              <option value="1" selected>Quarter notes</option>
-              <option value="2">Eighth notes</option>
-              <option value="3">Triplets</option>
-              <option value="4">Sixteenth notes</option>
+              <option value="1" selected data-i18n="metro.quarter">Quarter notes</option>
+              <option value="2" data-i18n="metro.eighth">Eighth notes</option>
+              <option value="3" data-i18n="metro.triplet">Triplets</option>
+              <option value="4" data-i18n="metro.sixteenth">Sixteenth notes</option>
             </select>
           </label>
         </div>
 
         <div class="row row-center">
-          <button type="button" class="btn btn-primary btn-wide" id="metro-toggle">Start</button>
-          <button type="button" class="btn btn-quiet" id="tap-btn">Tap tempo</button>
+          <button type="button" class="btn btn-primary btn-wide" id="metro-toggle" data-i18n="metro.start">Start</button>
+          <button type="button" class="btn btn-quiet" id="tap-btn" data-i18n="metro.tap">Tap tempo</button>
         </div>
-        <p class="hint" id="tap-hint">Tap four times in time to set the tempo.</p>
+        <p class="hint" id="tap-hint" data-i18n="metro.taphint">Tap four times in time to set the tempo.</p>
       </div>
     </section>
 
@@ -161,41 +161,41 @@
     <section class="panel" id="panel-riffs" hidden>
       <div class="card">
         <label class="field">
-          <span class="field-label">Exercise</span>
+          <span class="field-label" data-i18n="riff.exercise">Exercise</span>
           <select id="riff-select" class="select"></select>
         </label>
         <p class="lede" id="riff-about">A chromatic warm up.</p>
 
         <div class="tab-frame" id="tab-frame">
-          <div class="tab-grid" id="tab-grid" role="img" aria-label="Tablature"></div>
+          <div class="tab-grid" id="tab-grid" role="img" aria-label="Tablature" data-i18n-attr="aria-label:riff.tab"></div>
         </div>
 
         <div class="bpm-block bpm-block-sm">
           <output class="bpm bpm-sm num" id="riff-bpm-value" for="riff-bpm">80</output>
-          <span class="bpm-unit">BPM</span>
+          <span class="bpm-unit" data-i18n="metro.bpm">BPM</span>
         </div>
         <div class="row row-center">
-          <button type="button" class="step-btn" id="riff-bpm-down" aria-label="Slower by five beats per minute">&minus;</button>
+          <button type="button" class="step-btn" id="riff-bpm-down" aria-label="Slower by five beats per minute" data-i18n-attr="aria-label:riff.slower">&minus;</button>
           <label class="slider-wrap">
             <span class="sr-only">Riff tempo in beats per minute</span>
             <input type="range" id="riff-bpm" class="slider" min="30" max="240" step="1" value="80">
           </label>
-          <button type="button" class="step-btn" id="riff-bpm-up" aria-label="Faster by five beats per minute">+</button>
+          <button type="button" class="step-btn" id="riff-bpm-up" aria-label="Faster by five beats per minute" data-i18n-attr="aria-label:riff.faster">+</button>
         </div>
 
         <div class="row row-wrap row-center toggles">
-          <label class="check"><input type="checkbox" id="riff-click" checked> <span>Metronome click</span></label>
-          <label class="check"><input type="checkbox" id="riff-notes" checked> <span>Play the notes</span></label>
-          <label class="check"><input type="checkbox" id="riff-loop" checked> <span>Loop</span></label>
+          <label class="check"><input type="checkbox" id="riff-click" checked> <span data-i18n="riff.click">Metronome click</span></label>
+          <label class="check"><input type="checkbox" id="riff-notes" checked> <span data-i18n="riff.notes">Play the notes</span></label>
+          <label class="check"><input type="checkbox" id="riff-loop" checked> <span data-i18n="riff.loop">Loop</span></label>
         </div>
 
         <div class="row row-center">
           <button type="button" class="btn btn-primary btn-wide" id="riff-play">Play</button>
         </div>
-        <p class="verdict" id="riff-status" aria-live="polite">Pick an exercise and press Play.</p>
+        <p class="verdict" id="riff-status" aria-live="polite" data-i18n="riff.pick">Pick an exercise and press Play.</p>
 
         <details class="own-tab">
-          <summary>Paste your own tab</summary>
+          <summary data-i18n="riff.own">Paste your own tab</summary>
           <p class="hint">Paste six lines of standard ASCII tab, lowest string last or first, and it will be played at the tempo above. Every note gets the same length, which is what you want for a timing drill. Your tab stays in this browser.</p>
           <label class="field">
             <span class="sr-only">Your tab</span>
@@ -203,39 +203,39 @@
               placeholder="e|-----------------|&#10;B|-----------------|&#10;G|-----------------|&#10;D|-----------2-4---|&#10;A|---2-4-5---------|&#10;E|-0---------------|"></textarea>
           </label>
           <div class="row row-center">
-            <button type="button" class="btn btn-quiet" id="own-tab-load">Use this tab</button>
+            <button type="button" class="btn btn-quiet" id="own-tab-load" data-i18n="riff.usetab">Use this tab</button>
           </div>
           <p class="error-text" id="own-tab-error" role="alert" hidden></p>
         </details>
       </div>
 
       <div class="card">
-        <h2 class="card-title">Chord changes</h2>
+        <h2 class="card-title" data-i18n="prog.title">Chord changes</h2>
         <p class="lede">Type a progression and it counts you through it. The next shape stays on
         screen the whole time, because the change is the part that needs practising, not the chord.</p>
 
         <label class="field">
-          <span class="field-label">Your chords</span>
+          <span class="field-label" data-i18n="prog.yours">Your chords</span>
           <input type="text" id="prog-input" class="input" value="Am F C G" autocomplete="off"
                  spellcheck="false" placeholder="Am F C G">
         </label>
-        <div class="presets" role="group" aria-label="Common progressions">
+        <div class="presets" role="group" aria-label="Common progressions" data-i18n-attr="aria-label:prog.presets">
           <button type="button" class="preset-btn" data-preset="Am F C G">Am F C G</button>
           <button type="button" class="preset-btn" data-preset="G D Em C">G D Em C</button>
           <button type="button" class="preset-btn" data-preset="C A7 Dm G7">C A7 Dm G7</button>
           <button type="button" class="preset-btn" data-preset="E A B7">E A B7</button>
         </div>
         <p class="error-text" id="prog-error" role="alert" hidden></p>
-        <div class="prog-list" id="prog-list" aria-label="The progression"></div>
+        <div class="prog-list" id="prog-list" aria-label="The progression" data-i18n-attr="aria-label:prog.list"></div>
 
         <div class="prog-stage">
           <div class="prog-slot">
-            <p class="prog-label">Now</p>
+            <p class="prog-label" data-i18n="prog.now">Now</p>
             <p class="prog-name" id="prog-now-name">&ndash;</p>
             <div id="prog-now-diagram"></div>
           </div>
           <div class="prog-slot prog-slot-next">
-            <p class="prog-label">Next</p>
+            <p class="prog-label" data-i18n="prog.next">Next</p>
             <p class="prog-name" id="prog-next-name">&ndash;</p>
             <div id="prog-next-diagram"></div>
           </div>
@@ -244,7 +244,7 @@
 
         <div class="row row-wrap">
           <label class="field">
-            <span class="field-label">Bars on each chord</span>
+            <span class="field-label" data-i18n="prog.barseach">Bars on each chord</span>
             <select id="prog-bars" class="select">
               <option value="1" selected>1 bar</option>
               <option value="2">2 bars</option>
@@ -252,11 +252,11 @@
             </select>
           </label>
           <label class="field">
-            <span class="field-label">Tempo</span>
+            <span class="field-label" data-i18n="prog.tempo.label">Tempo</span>
             <span class="stepper">
-              <button type="button" class="step-btn" id="prog-bpm-down" aria-label="Slower by five beats per minute">&minus;</button>
+              <button type="button" class="step-btn" id="prog-bpm-down" aria-label="Slower by five beats per minute" data-i18n-attr="aria-label:riff.slower">&minus;</button>
               <output class="stepper-value num" id="prog-bpm-value">70</output>
-              <button type="button" class="step-btn" id="prog-bpm-up" aria-label="Faster by five beats per minute">+</button>
+              <button type="button" class="step-btn" id="prog-bpm-up" aria-label="Faster by five beats per minute" data-i18n-attr="aria-label:riff.faster">+</button>
             </span>
           </label>
         </div>
@@ -266,8 +266,8 @@
         </label>
 
         <div class="row row-wrap row-center toggles">
-          <label class="check"><input type="checkbox" id="prog-click" checked> <span>Metronome click</span></label>
-          <label class="check"><input type="checkbox" id="prog-strum" checked> <span>Strum each chord</span></label>
+          <label class="check"><input type="checkbox" id="prog-click" checked> <span data-i18n="riff.click">Metronome click</span></label>
+          <label class="check"><input type="checkbox" id="prog-strum" checked> <span data-i18n="prog.strum">Strum each chord</span></label>
         </div>
         <div class="row row-center">
           <button type="button" class="btn btn-primary btn-wide" id="prog-play">Play</button>
@@ -278,34 +278,34 @@
     <!-- ========================== EAR TRAINER ========================== -->
     <section class="panel" id="panel-ear" hidden>
       <div class="card">
-        <p class="lede">Two notes play. Name the distance between them.</p>
+        <p class="lede" data-i18n="ear.lede">Two notes play. Name the distance between them.</p>
 
         <div class="row row-wrap">
           <label class="field">
-            <span class="field-label">Range</span>
+            <span class="field-label" data-i18n="ear.range">Range</span>
             <select id="ear-range" class="select">
-              <option value="simple" selected>Easy: 5 common intervals</option>
-              <option value="all">All 12 intervals</option>
+              <option value="simple" selected data-i18n="ear.easy">Easy: 5 common intervals</option>
+              <option value="all" data-i18n="ear.all">All 12 intervals</option>
             </select>
           </label>
           <label class="field">
-            <span class="field-label">Direction</span>
+            <span class="field-label" data-i18n="ear.direction">Direction</span>
             <select id="ear-dir" class="select">
-              <option value="up" selected>Upwards</option>
-              <option value="down">Downwards</option>
-              <option value="both">Mixed</option>
+              <option value="up" selected data-i18n="ear.up">Upwards</option>
+              <option value="down" data-i18n="ear.down">Downwards</option>
+              <option value="both" data-i18n="ear.mixed">Mixed</option>
             </select>
           </label>
         </div>
 
         <div class="row row-center">
-          <button type="button" class="btn btn-primary" id="ear-play">New interval</button>
-          <button type="button" class="btn btn-quiet" id="ear-replay" disabled>Play again</button>
+          <button type="button" class="btn btn-primary" id="ear-play" data-i18n="ear.new">New interval</button>
+          <button type="button" class="btn btn-quiet" id="ear-replay" disabled data-i18n="ear.again">Play again</button>
         </div>
 
-        <div class="answer-grid" id="ear-answers" role="group" aria-label="Your answer"></div>
+        <div class="answer-grid" id="ear-answers" role="group" aria-label="Your answer" data-i18n-attr="aria-label:ear.answer"></div>
 
-        <p class="verdict" id="ear-feedback" aria-live="polite">Press New interval to start.</p>
+        <p class="verdict" id="ear-feedback" aria-live="polite" data-i18n="ear.start">Press New interval to start.</p>
         <p class="score num" id="ear-score">0 right out of 0</p>
       </div>
     </section>
@@ -314,20 +314,20 @@
     <section class="panel" id="panel-chords" hidden>
       <div class="card">
         <label class="field">
-          <span class="field-label">Search</span>
+          <span class="field-label" data-i18n="chord.search">Search</span>
           <input type="search" id="chord-search" class="input" autocomplete="off" spellcheck="false"
                  placeholder="Cmaj7, F#m, Bb7, Asus4" aria-describedby="chord-search-note">
         </label>
-        <p class="hint" id="chord-search-note">Type a chord name, or pick one below. Sharps and flats both work.</p>
+        <p class="hint" id="chord-search-note" data-i18n="chord.searchhint">Type a chord name, or pick one below. Sharps and flats both work.</p>
         <p class="error-text" id="chord-search-miss" role="alert" hidden></p>
 
         <div class="row row-wrap">
           <label class="field">
-            <span class="field-label">Root</span>
+            <span class="field-label" data-i18n="chord.root">Root</span>
             <select id="chord-root" class="select"></select>
           </label>
           <label class="field">
-            <span class="field-label">Type</span>
+            <span class="field-label" data-i18n="chord.type">Type</span>
             <select id="chord-type" class="select"></select>
           </label>
         </div>
@@ -336,10 +336,10 @@
           <div class="chord-side">
             <p class="chord-name" id="chord-name">C major</p>
             <p class="chord-notes num" id="chord-notes">C E G</p>
-            <button type="button" class="btn btn-quiet" id="chord-play">Hear it</button>
+            <button type="button" class="btn btn-quiet" id="chord-play" data-i18n="chord.hear">Hear it</button>
           </div>
         </div>
-        <p class="hint">Fingerings are the common open and barre shapes. An x means do not play that string, an o means play it open.</p>
+        <p class="hint" data-i18n="chord.hint">Fingerings are the common open and barre shapes. An x means do not play that string, an o means play it open.</p>
       </div>
     </section>
 
@@ -360,12 +360,16 @@
 </div>
 
 <dialog class="about" id="about-dialog" aria-labelledby="about-title">
-  <h2 id="about-title">About this app</h2>
+  <h2 id="about-title" data-i18n="about.title">About this app</h2>
   <p>Five free tools for practising: a tuner with a drone, a metronome, a riff trainer, an interval trainer and a chord book. Everything runs on your device. There is no account, no tracking and no server, and the microphone is read locally and never leaves it.</p>
   <p>The riff trainer ships original exercises and traditional tunes that are out of copyright. Tablature of copyrighted songs needs a licence from the music publisher, so none is included. Paste your own instead.</p>
-  <p id="about-credit">Made by the people behind CMeIn.</p>
-  <p><a href="privacy.html">Privacy</a> &middot; <a href="https://github.com/BarakBurger/guitar-tuner-metronome" rel="noopener">Source on GitHub</a></p>
-  <button type="button" class="btn btn-primary" id="about-close">Close</button>
+  <p id="about-credit" data-i18n="about.made">Made by the people behind CMeIn.</p>
+  <label class="field about-lang">
+    <span class="field-label" data-i18n="shell.language">Language</span>
+    <select id="lang-select" class="select"></select>
+  </label>
+  <p><a href="privacy.html" data-i18n="about.privacy">Privacy</a> &middot; <a href="https://github.com/BarakBurger/guitar-tuner-metronome" rel="noopener" data-i18n="about.source">Source on GitHub</a></p>
+  <button type="button" class="btn btn-primary" id="about-close" data-i18n="about.close">Close</button>
 </dialog>
 
 <script type="module" src="js/app.js"></script>

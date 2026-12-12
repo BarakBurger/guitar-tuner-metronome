@@ -609,3 +609,20 @@ body {
 .select option { background: var(--surface-2); color: var(--text); font-weight: 400; }
 
 
+
+/* The language picker sits in the About box rather than the top bar: it is a thing you set
+   once, and the top bar is for the tool. */
+.about-lang { margin-bottom: var(--space-4); }
+.about-lang .select { font-size: 15px; }
+
+/* Right to left. The layout is flex and grid so most of it mirrors itself, but three things
+   must not: tablature reads low string to high left to right whatever the language, the tuner
+   meter runs flat to sharp, and a frequency is not a sentence. */
+[dir="rtl"] .tab-frame,
+[dir="rtl"] .tab-grid,
+[dir="rtl"] .meter,
+[dir="rtl"] .num,
+[dir="rtl"] .chord-svg,
+[dir="rtl"] .textarea { direction: ltr; }
+[dir="rtl"] .tab-labels { left: auto; right: 0; }
+[dir="rtl"] .promo-prompt { border-left: none; border-right: 3px solid var(--accent); }

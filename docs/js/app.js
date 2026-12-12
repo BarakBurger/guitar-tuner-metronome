@@ -7,6 +7,7 @@ import { initEar } from './ear.js';
 import { initChords } from './chords.js';
 import { initRiffs } from './riffs.js';
 import { initChanges } from './changes.js';
+import { LANGUAGES, t as tr, language, setLanguage, translateDom } from './i18n.js';
 
 const ICON = {
   tuner: '<path d="M12 3v12.5"/><circle cx="9" cy="18" r="3"/><path d="M12 6l7-2v11.5"/><circle cx="16" cy="15.5" r="3"/>',
@@ -16,13 +17,7 @@ const ICON = {
   chords: '<path d="M4 4v16"/><path d="M9 4v16"/><path d="M15 4v16"/><path d="M20 4v16"/><path d="M4 9h16"/><path d="M4 15h16"/>',
 };
 
-const TOOLS = [
-  { id: 'tuner',     label: 'Tuner',     title: 'Tuner' },
-  { id: 'metronome', label: 'Metro',     title: 'Metronome' },
-  { id: 'riffs',     label: 'Riffs',     title: 'Riffs and chord changes' },
-  { id: 'ear',       label: 'Ear',       title: 'Interval trainer' },
-  { id: 'chords',    label: 'Chords',    title: 'Chord book' },
-];
+const TOOLS = ['tuner', 'metronome', 'riffs', 'ear', 'chords'];
 
 // ------------------------------------------------------------ shared state
 
@@ -52,19 +47,23 @@ const setA4 = (next) => {
 const navList = document.getElementById('nav-list');
 const heading = document.getElementById('tool-heading');
 
-TOOLS.forEach((tool) => {
-  const li = document.createElement('li');
-  const a = document.createElement('a');
-  a.className = 'nav-link';
-  a.href = `#${tool.id}`;
-  a.dataset.tool = tool.id;
-  a.innerHTML =
-    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ` +
-    `stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[tool.id]}</svg>` +
-    `<span>${tool.label}</span>`;
-  li.appendChild(a);
-  navList.appendChild(li);
-});
+function buildNav() {
+  navList.innerHTML = '';
+  TOOLS.forEach((id) => {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.className = 'nav-link';
+    a.href = `#${id}`;
+    a.dataset.tool = id;
+    a.innerHTML =
+      `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ` +
+      `stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[id]}</svg>` +
+      `<span>${tr('nav.' + id)}</span>`;
+    li.appendChild(a);
+    navList.appendChild(li);
+  });
+}
+buildNav();
 
 const tools = {};
 let firstPaint = true;
@@ -79,35 +78,32 @@ const PAGE_OF = {
 };
 
 function show(id, { focus = true } = {}) {
-  const tool = TOOLS.find((t) => t.id === id) || TOOLS[0];
+  const tool = TOOLS.includes(id) ? id : TOOLS[0];
 
-  TOOLS.forEach((t) => {
-    document.getElementById(`panel-${t.id}`).hidden = t.id !== tool.id;
+  TOOLS.forEach((one) => {
+    document.getElementById(`panel-${one}`).hidden = one !== tool;
   });
   navList.querySelectorAll('.nav-link').forEach((link) => {
-    if (link.dataset.tool === tool.id) link.setAttribute('aria-current', 'page');
+    if (link.dataset.tool === tool) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
 
-  heading.textContent = tool.title;
-  document.title = `${tool.title} · Guitar Tuner & Metronome`;
+  const title = tr('title.' + tool);
+  heading.textContent = title;
+  document.title = `${title} \u00B7 Guitar Tuner & Metronome`;
 
-  // The microphone, the drone and the riff player all stop when you leave their page:
-  // the mic for privacy, the other two because they are tied to what is on screen.
-  // The metronome is the exception and keeps running on purpose, because practising a
-  // chord shape or a scale against a click you started earlier is the whole point of it.
   // Every tool that makes a sound stops when you leave its page, including the ones whose
   // sound lasts only a second, because audio scheduled ahead keeps playing otherwise. Two
-  // tools share a page with another, so the lookup says which page each one lives on.
+  // tools share a page with another, so PAGE_OF says which page each one lives on.
   // The metronome is the single exception: a click you started on purpose should survive you
   // flipping to the chord book to look something up.
-  Object.entries(tools).forEach(([id, t]) => {
-    if (id === 'metronome' || !t || typeof t.stop !== 'function') return;
-    if (PAGE_OF[id] !== tool.id) t.stop();
+  Object.entries(tools).forEach(([toolId, one]) => {
+    if (toolId === 'metronome' || !one || typeof one.stop !== 'function') return;
+    if (PAGE_OF[toolId] !== tool) one.stop();
   });
-  if (tool.id === 'tuner' && tools.tuner) tools.tuner.paintA4();
+  if (tool === 'tuner' && tools.tuner) tools.tuner.paintA4();
 
-  save({ tool: tool.id });
+  save({ tool });
 
   // Screen readers need to be told the page changed; moving focus to the heading does it.
   if (focus && !firstPaint) heading.focus();
@@ -116,7 +112,7 @@ function show(id, { focus = true } = {}) {
 
 function routeFromHash() {
   const id = location.hash.replace('#', '');
-  show(TOOLS.some((t) => t.id === id) ? id : (saved.tool || 'tuner'));
+  show(TOOLS.includes(id) ? id : (saved.tool || 'tuner'));
 }
 
 window.addEventListener('hashchange', routeFromHash);
@@ -132,11 +128,30 @@ tools.changes = initChanges(main, getA4);   // its card lives inside the riffs p
 tools.ear = initEar(main, getA4);
 tools.chords = initChords(main, getA4);
 
+translateDom();
 routeFromHash();
 
 // ----------------------------------------------------------------- about
 
 const dialog = document.getElementById('about-dialog');
+// Language picker. Changing it rewrites the document in place rather than reloading, so
+// whatever you had running keeps running.
+const langSelect = document.getElementById('lang-select');
+LANGUAGES.forEach((l) => {
+  const o = document.createElement('option');
+  o.value = l.code;
+  o.textContent = l.name;
+  langSelect.appendChild(o);
+});
+langSelect.value = language();
+langSelect.addEventListener('change', () => {
+  setLanguage(langSelect.value);
+  save({ lang: langSelect.value });
+  translateDom();
+  buildNav();
+  show(location.hash.replace('#', '') || 'tuner', { focus: false });
+});
+
 document.getElementById('about-btn').addEventListener('click', () => dialog.showModal());
 document.getElementById('about-close').addEventListener('click', () => dialog.close());
 
