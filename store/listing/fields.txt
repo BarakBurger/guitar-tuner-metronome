@@ -1,0 +1,8 @@
+subtitle (Apple, 30):   Tuner, metronome, chords, ear
+short    (Play, 80):    Tuner, metronome, riffs, ear training and chords. Free, offline, no ads.
+keywords (Apple, 100):  metronome,chord,tab,riff,ear training,interval,bass,ukulele,drop d,dadgad,tempo,practice,drone
+support URL:            https://music.cmein.com
+marketing URL:          https://music.cmein.com
+privacy policy:         https://music.cmein.com/privacy.html
+copyright:              2026 CMeIn
+category:               Music

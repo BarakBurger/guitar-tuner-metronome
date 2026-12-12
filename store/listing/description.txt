@@ -1,0 +1,25 @@
+Five tools for practising, all free, all on your device.
+
+TUNER
+A chromatic tuner that reads your microphone and shows how far off you are, in cents. Eleven tunings: standard, drop D, half step and full step down, open G, open D, DADGAD, four and five string bass, ukulele, and fully chromatic. The reference A can be moved off 440 Hz if you play with people who do. There is also a drone, a steady reference pitch to tune against by ear or to practise intonation over.
+
+METRONOME
+30 to 240 BPM, with the tempo marking shown as you move. Beats per bar, and subdivisions from quarter notes to triplets and sixteenths. Tap four times in time to set the tempo.
+
+RIFFS AND CHORD CHANGES
+25 exercises written as tablature that plays itself at your tempo, with a playhead moving through the notes so you can see where you are. Chromatic and string crossing drills, classical pieces whose copyright has expired, and original riffs written for this app. Play the notes, the click, or both. You can also paste your own tab.
+
+The chord change trainer works the other way round: type a progression, and the app calls the chords out in time, so you practise changing on the beat instead of stopping to think.
+
+INTERVAL TRAINER
+Two notes play and you name the distance between them. Choose the range, and whether they go up, down or together.
+
+CHORD BOOK
+Search any chord by name, or pick a root and a type. Major, minor, dominant 7, major 7, minor 7 and suspended 4, with the fingering drawn on a fretboard and a button to hear it.
+
+WHAT IS NOT IN IT
+No account, no sign in, no ads, no subscription, no in app purchases. The app runs with no network at all, and the microphone is read on your device and never leaves it. Sixteen languages.
+
+The riff trainer ships original exercises and traditional music that is out of copyright. Tablature of copyrighted songs needs a licence from the music publisher, so none is included. Paste your own instead.
+
+Made by the people behind CMeIn.
