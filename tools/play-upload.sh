@@ -10,7 +10,7 @@
 #   tools/play-upload.sh --promote alpha   no upload: puts the version already on internal
 #                                          onto closed testing too
 #   tools/play-upload.sh --check           asks Play what is on the track, uploads nothing
-#   tools/play-upload.sh --notes "text"    release notes (en-GB)
+#   tools/play-upload.sh --notes "text"    release notes, in the listing language
 #
 # BEFORE THIS WILL WORK (neither can be done from here, both are Play Console, Barak only):
 #   1. The app must exist. The Play Developer API cannot create one: Play Console, All apps,
@@ -21,6 +21,9 @@ set -e
 REPO=$(cd "$(dirname "$0")/.." && pwd); cd "$REPO"
 KEY="${PLAY_KEY:-$HOME/.config/gsc/service-account.json}"
 PKG=com.cmein.music
+# Listing language for release notes. Change this and the folder name below together if the
+# app's default language ever changes from en-GB.
+LANG_TAG=en-GB
 TRACK=internal
 VER=$(sed -n 's/.*versionName "\([^"]*\)".*/\1/p' android/app/build.gradle | head -1)
 CODE=$(sed -n 's/.*versionCode \([0-9]*\).*/\1/p' android/app/build.gradle | head -1)
@@ -65,7 +68,7 @@ jarsigner -verify "$AAB" 2>/dev/null | grep -q "jar verified" || { echo "$AAB is
 ABS="$REPO/$AAB"; case "$AAB" in /*) ABS="$AAB" ;; esac
 META="$WORK/metadata"
 if [ -n "$NOTES" ]; then
-  mkdir -p "$META/en-GB/changelogs"; printf '%s\n' "$NOTES" > "$META/en-GB/changelogs/$CODE.txt"
+  mkdir -p "$META/$LANG_TAG/changelogs"; printf '%s\n' "$NOTES" > "$META/$LANG_TAG/changelogs/$CODE.txt"
   CHANGELOG=false
 else
   mkdir -p "$META"; CHANGELOG=true
