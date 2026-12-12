@@ -7,27 +7,12 @@ in the browser. No account, no uploads, no server, and the microphone never leav
 
 ---
 
-## Built from prompts, by the team behind CMeIn
+## About CMeIn
 
-This whole app was written from prompts, start to finish: the pitch detection, the audio
-scheduling, the chord shapes, the layout and this file. It is here as a small, honest example
-of what that process produces when the brief is specific and the result gets checked.
-
-It comes from the people who build **[CMeIn](https://cmein.com?utm_source=practice-kit&utm_medium=readme&utm_campaign=header)**.
-
-CMeIn turns a handful of ordinary phone photos of you into realistic, candid photos of you out
-in the world, doing things. Not studio headshots, not a smoothed face: the same person, in over
-4,500 scenes, in places and moments worth being in.
-
-**Selfies work.** Two photos at different angles are enough to start, and the app checks what
-you upload against five key poses before you generate, so you find out what is missing before
-you spend anything rather than after. Mixing in one or two photos someone else took sharpens the
-likeness, because a phone at arm's length uses a wide lens up close, but a set of selfies is a
-real starting point and it is what most people actually have.
-
-What you upload is used to make your photos and nothing else. It is never displayed, never sold
-and never used to train models, and you can delete it, and your account, whenever you want. If a
-photo does not look like you, you get the credits back.
+This comes from the people who build **[CMeIn](https://cmein.com?utm_source=practice-kit&utm_medium=readme&utm_campaign=header)**,
+which turns a handful of ordinary phone photos of you, selfies included, into realistic candid
+photos of you out in the world. Same face, over 4,500 scenes, and if a photo does not look like
+you, you get the credits back.
 
 ---
 
