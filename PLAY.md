@@ -43,7 +43,7 @@ Play will not let a release out of draft until these are answered in Play Consol
 
 ## Store listing assets still to make
 
-- App icon, 512 by 512 PNG.
+- App icon: **done**, `store/play-icon-512.png`, and the launcher icons are in the project.
 - Feature graphic, 1024 by 500.
 - At least two phone screenshots. The tuner, the metronome and the riff trainer are the three
   worth showing.

@@ -164,23 +164,28 @@ const PROMPTS = [
 ];
 
 // The link to cmein.com appears in the browser and never inside the iOS or Android build.
-// Barak's call, and a sound one: a free utility whose main outbound link is a commercial site
-// is what store review treats as an advert wrapped in an app. On the web nobody is reviewing it.
-function isNativeApp() {
+// Barak's call, and a sound one: a free utility whose most prominent outbound link is a
+// commercial site is what store review treats as an advert wrapped in an app.
+//
+// This asks "is this a real web address?" rather than "is this the app?". Asking the second
+// question means trusting a signal from the native bridge, and when that signal is missing the
+// link appears in the shipped app, which is the failure that matters. Asking the first means
+// anything unrecognised stays hidden. Capacitor serves iOS from capacitor://localhost and
+// Android from https://localhost, and a dev server is http://localhost, so all three fall out.
+function isPublicWeb() {
   try {
-    if (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function') {
-      return window.Capacitor.isNativePlatform();
-    }
-    // Capacitor serves the bundle from capacitor://localhost on iOS and https://localhost on
-    // Android. A dev server on http://localhost is not the app.
-    if (location.protocol === 'capacitor:') return true;
-    return location.protocol === 'https:' && location.hostname === 'localhost';
+    const web = location.protocol === 'https:' || location.protocol === 'http:';
+    const local = location.hostname === 'localhost'
+      || location.hostname === '127.0.0.1'
+      || location.hostname === '[::1]'
+      || location.hostname === '';
+    return web && !local;
   } catch {
-    return true;   // if it cannot be told, assume the app and show nothing
+    return false;
   }
 }
 
-if (!isNativeApp()) document.getElementById('promo-link').hidden = false;
+if (isPublicWeb()) document.getElementById('promo-link').hidden = false;
 
 const promptEl = document.getElementById('promo-prompt');
 let promptIndex = Math.floor(Math.random() * PROMPTS.length);
