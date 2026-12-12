@@ -195,6 +195,18 @@ body {
 
 /* --------------------------------------------------------------- cards -- */
 
+/* A flex item defaults to min-width:auto, which is its content's own minimum. The tablature
+   grid is width:max-content, so without this the tab frame refuses to shrink, pushes the card
+   wider than the screen and takes the whole page with it. Caught on a 1080 wide phone, where
+   the riff page ran off the right edge. */
+/* A flex item's automatic minimum size is its content's min-content size, and a <select>'s
+   min-content size is its LONGEST OPTION. "Beethoven, Symphony No. 5, opening" measures 513px,
+   so without this the exercise picker refuses to shrink, pushes the card past the screen and
+   takes the whole page with it. Caught on a 1080 wide phone, where the riff page ran off the
+   right edge. The same holds for the tab grid, which is width:max-content by design. */
+.shell > *, .card > *, .field > *, .row > * { min-width: 0; }
+.select, .input, .textarea, .tab-frame, .chord-stage, .prog-stage { min-width: 0; max-width: 100%; }
+
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
