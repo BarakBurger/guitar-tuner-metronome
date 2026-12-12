@@ -9,6 +9,8 @@
 #   tools/play-upload.sh --track alpha     closed testing instead of internal
 #   tools/play-upload.sh --promote alpha   no upload: puts the version already on internal
 #                                          onto closed testing too
+#   tools/play-upload.sh --images          uploads ONLY the store listing graphics (icon,
+#                                          feature graphic, phone screenshots) from store/
 #   tools/play-upload.sh --check           asks Play what is on the track, uploads nothing
 #   tools/play-upload.sh --notes "text"    release notes, in the listing language
 #
@@ -28,7 +30,7 @@ TRACK=internal
 VER=$(sed -n 's/.*versionName "\([^"]*\)".*/\1/p' android/app/build.gradle | head -1)
 CODE=$(sed -n 's/.*versionCode \([0-9]*\).*/\1/p' android/app/build.gradle | head -1)
 AAB="android/app/build/outputs/bundle/release/app-release.aab"
-STATUS=draft; NOTES=""; CHECK=0; PROMOTE=""; TRACK_SET=0
+STATUS=draft; NOTES=""; CHECK=0; PROMOTE=""; TRACK_SET=0; IMAGES=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --send) STATUS=completed ;;
@@ -37,6 +39,7 @@ while [ $# -gt 0 ]; do
     --aab) AAB="$2"; shift ;;
     --track) TRACK="$2"; TRACK_SET=1; shift ;;
     --promote) PROMOTE="$2"; shift ;;
+    --images) IMAGES=1 ;;
     *) echo "unknown option $1"; exit 2 ;;
   esac
   shift
@@ -48,6 +51,26 @@ WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT
 
 if [ "$CHECK" = 1 ]; then
   (cd "$WORK" && fastlane run google_play_track_version_codes package_name:$PKG track:$TRACK json_key:"$KEY") | grep -E "Result|Found|rror"
+  exit 0
+fi
+
+# --images uploads the store listing graphics and nothing else. It is separate from the bundle
+# upload because it needs a permission the bundle upload does not: Manage store presence, on the
+# app, in Play Console under Users and permissions. Without it every image uploads and then the
+# commit fails with "The caller does not have permission", which reads like a bad key but is not.
+if [ "$IMAGES" = 1 ]; then
+  IMG="$WORK/metadata/$LANG_TAG/images"
+  mkdir -p "$IMG/phoneScreenshots"
+  [ -f store/play-icon-512.png ] && cp store/play-icon-512.png "$IMG/icon.png"
+  [ -f store/play-feature-graphic-1024x500.png ] && cp store/play-feature-graphic-1024x500.png "$IMG/featureGraphic.png"
+  # Play wants 9:16 for phone screenshots, so these are the letterboxed set, not the raw grabs.
+  i=1; for f in store/play-screenshots/*.png; do [ -e "$f" ] || break; cp "$f" "$IMG/$i.png" 2>/dev/null; cp "$f" "$IMG/phoneScreenshots/$i.png"; rm -f "$IMG/$i.png"; i=$((i+1)); done
+  echo "uploading store graphics: $(ls "$IMG" | tr '\n' ' ')and $((i-1)) phone screenshots"
+  (cd "$WORK" && fastlane supply --package_name $PKG --json_key "$KEY" --metadata_path "$WORK/metadata" \
+    --track $TRACK --version_code $CODE \
+    --skip_upload_apk true --skip_upload_aab true --skip_upload_metadata true \
+    --skip_upload_changelogs true --skip_upload_images false --skip_upload_screenshots false)
+  echo "PLAY_IMAGES_OK"
   exit 0
 fi
 
