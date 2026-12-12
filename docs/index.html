@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="A free guitar tuner, metronome, riff trainer, interval trainer and chord book that run entirely in your browser. No account, no uploads, nothing recorded.">
+<meta name="theme-color" content="#0A0A0B">
+<title>Practice Kit, a free guitar tuner and metronome</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Righteous&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230A0A0B'/><path d='M12 7v14.2a3.4 3.4 0 1 0 2 3.1V12l7-2v7.2a3.4 3.4 0 1 0 2 3.1V5l-11 2z' fill='%23F5A524'/></svg>">
+</head>
+<body>
+
+<a class="skip-link" href="#tool-heading">Skip to the tool</a>
+
+<div class="shell">
+
+  <header class="topbar">
+    <span class="wordmark">Practice&nbsp;Kit</span>
+    <button type="button" class="ghost-btn" id="about-btn" aria-haspopup="dialog">About</button>
+  </header>
+
+  <nav class="nav" aria-label="Tools">
+    <ul class="nav-list" id="nav-list"></ul>
+  </nav>
+
+  <main class="main" id="main">
+    <h1 class="tool-title" id="tool-heading" tabindex="-1">Tuner</h1>
+
+    <!-- ============================ TUNER ============================ -->
+    <section class="panel" id="panel-tuner" aria-labelledby="tool-heading">
+      <div class="card tuner-card">
+        <div class="row row-wrap">
+          <label class="field">
+            <span class="field-label">Tuning</span>
+            <select id="tuning-select" class="select"></select>
+          </label>
+          <label class="field">
+            <span class="field-label">Reference A<sub>4</sub></span>
+            <span class="stepper">
+              <button type="button" class="step-btn" id="a4-down" aria-label="Lower the reference pitch by one hertz">&minus;</button>
+              <output class="stepper-value" id="a4-value" for="a4-down a4-up">440 Hz</output>
+              <button type="button" class="step-btn" id="a4-up" aria-label="Raise the reference pitch by one hertz">+</button>
+            </span>
+          </label>
+        </div>
+
+        <div class="readout" id="tuner-readout" data-idle="true">
+          <p class="readout-note" id="tuner-note" aria-hidden="true">no signal</p>
+          <p class="readout-freq num" id="tuner-freq" aria-hidden="true"></p>
+        </div>
+
+        <div class="meter" id="tuner-meter" role="img" aria-label="Tuning meter. Not listening yet.">
+          <div class="meter-scale">
+            <span class="tick tick-edge"></span><span class="tick"></span>
+            <span class="tick tick-center"></span>
+            <span class="tick"></span><span class="tick tick-edge"></span>
+          </div>
+          <div class="meter-needle" id="tuner-needle"></div>
+          <div class="meter-labels"><span>&minus;50</span><span>cents</span><span>+50</span></div>
+        </div>
+
+        <p class="verdict" id="tuner-verdict" aria-live="polite">Press Listen and play one string at a time.</p>
+
+        <div class="row row-center">
+          <button type="button" class="btn btn-primary" id="tuner-toggle">Listen</button>
+        </div>
+
+        <p class="error-text" id="tuner-error" role="alert" hidden></p>
+
+        <ul class="strings" id="string-list"></ul>
+        <p class="hint">The microphone is read in your browser and never leaves this page. Nothing is recorded, stored or sent anywhere.</p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Drone</h2>
+        <p class="lede">A steady reference pitch to tune against by ear, or to practise intonation over.</p>
+        <div class="pitch-grid" id="pitch-grid" role="group" aria-label="Reference pitch"></div>
+
+        <div class="row row-wrap">
+          <label class="field">
+            <span class="field-label">Octave</span>
+            <select id="drone-octave" class="select">
+              <option value="2">2</option><option value="3" selected>3</option>
+              <option value="4">4</option><option value="5">5</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">Tone</span>
+            <select id="drone-wave" class="select">
+              <option value="sine">Pure (sine)</option>
+              <option value="triangle" selected>Soft (triangle)</option>
+              <option value="sawtooth">Rich (saw)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">Volume</span>
+            <input type="range" id="drone-vol" class="slider slider-sm" min="0" max="100" value="45">
+          </label>
+        </div>
+
+        <div class="row row-center">
+          <button type="button" class="btn btn-quiet btn-wide" id="drone-toggle">Play</button>
+        </div>
+        <p class="verdict" id="drone-status" aria-live="polite">Silent.</p>
+      </div>
+    </section>
+
+    <!-- ========================== METRONOME ========================== -->
+    <section class="panel" id="panel-metronome" hidden>
+      <div class="card">
+        <div class="bpm-block">
+          <output class="bpm num" id="bpm-value" for="bpm-slider">100</output>
+          <span class="bpm-unit">BPM</span>
+          <p class="bpm-name" id="bpm-name">Andante</p>
+        </div>
+
+        <div class="row row-center">
+          <button type="button" class="step-btn step-btn-lg" id="bpm-down" aria-label="Slower by one beat per minute">&minus;</button>
+          <label class="slider-wrap">
+            <span class="sr-only">Tempo in beats per minute</span>
+            <input type="range" id="bpm-slider" class="slider" min="30" max="300" step="1" value="100">
+          </label>
+          <button type="button" class="step-btn step-btn-lg" id="bpm-up" aria-label="Faster by one beat per minute">+</button>
+        </div>
+
+        <div class="beats" id="beat-dots" role="img" aria-label="Beats in the bar"></div>
+
+        <div class="row row-wrap">
+          <label class="field">
+            <span class="field-label">Beats per bar</span>
+            <select id="beats-select" class="select">
+              <option>1</option><option>2</option><option>3</option>
+              <option selected>4</option><option>5</option><option>6</option>
+              <option>7</option><option>8</option><option>9</option><option>12</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">Subdivision</span>
+            <select id="subdiv-select" class="select">
+              <option value="1" selected>Quarter notes</option>
+              <option value="2">Eighth notes</option>
+              <option value="3">Triplets</option>
+              <option value="4">Sixteenth notes</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="row row-center">
+          <button type="button" class="btn btn-primary btn-wide" id="metro-toggle">Start</button>
+          <button type="button" class="btn btn-quiet" id="tap-btn">Tap tempo</button>
+        </div>
+        <p class="hint" id="tap-hint">Tap four times in time to set the tempo.</p>
+      </div>
+    </section>
+
+    <!-- ============================ RIFFS ============================ -->
+    <section class="panel" id="panel-riffs" hidden>
+      <div class="card">
+        <label class="field">
+          <span class="field-label">Exercise</span>
+          <select id="riff-select" class="select"></select>
+        </label>
+        <p class="lede" id="riff-about">A chromatic warm up.</p>
+
+        <div class="tab-frame" id="tab-frame">
+          <div class="tab-grid" id="tab-grid" role="img" aria-label="Tablature"></div>
+        </div>
+
+        <div class="bpm-block bpm-block-sm">
+          <output class="bpm bpm-sm num" id="riff-bpm-value" for="riff-bpm">80</output>
+          <span class="bpm-unit">BPM</span>
+        </div>
+        <div class="row row-center">
+          <button type="button" class="step-btn" id="riff-bpm-down" aria-label="Slower by five beats per minute">&minus;</button>
+          <label class="slider-wrap">
+            <span class="sr-only">Riff tempo in beats per minute</span>
+            <input type="range" id="riff-bpm" class="slider" min="30" max="240" step="1" value="80">
+          </label>
+          <button type="button" class="step-btn" id="riff-bpm-up" aria-label="Faster by five beats per minute">+</button>
+        </div>
+
+        <div class="row row-wrap row-center toggles">
+          <label class="check"><input type="checkbox" id="riff-click" checked> <span>Metronome click</span></label>
+          <label class="check"><input type="checkbox" id="riff-notes" checked> <span>Play the notes</span></label>
+          <label class="check"><input type="checkbox" id="riff-loop" checked> <span>Loop</span></label>
+        </div>
+
+        <div class="row row-center">
+          <button type="button" class="btn btn-primary btn-wide" id="riff-play">Play</button>
+        </div>
+        <p class="verdict" id="riff-status" aria-live="polite">Pick an exercise and press Play.</p>
+
+        <details class="own-tab">
+          <summary>Paste your own tab</summary>
+          <p class="hint">Paste six lines of standard ASCII tab, lowest string last or first, and it will be played at the tempo above. Every note gets the same length, which is what you want for a timing drill. Your tab stays in this browser.</p>
+          <label class="field">
+            <span class="sr-only">Your tab</span>
+            <textarea id="own-tab-text" class="textarea num" rows="7" spellcheck="false"
+              placeholder="e|-----------------|&#10;B|-----------------|&#10;G|-----------------|&#10;D|-----------2-4---|&#10;A|---2-4-5---------|&#10;E|-0---------------|"></textarea>
+          </label>
+          <div class="row row-center">
+            <button type="button" class="btn btn-quiet" id="own-tab-load">Use this tab</button>
+          </div>
+          <p class="error-text" id="own-tab-error" role="alert" hidden></p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ========================== EAR TRAINER ========================== -->
+    <section class="panel" id="panel-ear" hidden>
+      <div class="card">
+        <p class="lede">Two notes play. Name the distance between them.</p>
+
+        <div class="row row-wrap">
+          <label class="field">
+            <span class="field-label">Range</span>
+            <select id="ear-range" class="select">
+              <option value="simple" selected>Easy: 5 common intervals</option>
+              <option value="all">All 12 intervals</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">Direction</span>
+            <select id="ear-dir" class="select">
+              <option value="up" selected>Upwards</option>
+              <option value="down">Downwards</option>
+              <option value="both">Mixed</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="row row-center">
+          <button type="button" class="btn btn-primary" id="ear-play">New interval</button>
+          <button type="button" class="btn btn-quiet" id="ear-replay" disabled>Play again</button>
+        </div>
+
+        <div class="answer-grid" id="ear-answers" role="group" aria-label="Your answer"></div>
+
+        <p class="verdict" id="ear-feedback" aria-live="polite">Press New interval to start.</p>
+        <p class="score num" id="ear-score">0 right out of 0</p>
+      </div>
+    </section>
+
+    <!-- =========================== CHORDS =========================== -->
+    <section class="panel" id="panel-chords" hidden>
+      <div class="card">
+        <label class="field">
+          <span class="field-label">Search</span>
+          <input type="search" id="chord-search" class="input" autocomplete="off" spellcheck="false"
+                 placeholder="Cmaj7, F#m, Bb7, Asus4" aria-describedby="chord-search-note">
+        </label>
+        <p class="hint" id="chord-search-note">Type a chord name, or pick one below. Sharps and flats both work.</p>
+        <p class="error-text" id="chord-search-miss" role="alert" hidden></p>
+
+        <div class="row row-wrap">
+          <label class="field">
+            <span class="field-label">Root</span>
+            <select id="chord-root" class="select"></select>
+          </label>
+          <label class="field">
+            <span class="field-label">Type</span>
+            <select id="chord-type" class="select"></select>
+          </label>
+        </div>
+        <div class="chord-stage">
+          <div id="chord-diagram"></div>
+          <div class="chord-side">
+            <p class="chord-name" id="chord-name">C major</p>
+            <p class="chord-notes num" id="chord-notes">C E G</p>
+            <button type="button" class="btn btn-quiet" id="chord-play">Hear it</button>
+          </div>
+        </div>
+        <p class="hint">Fingerings are the common open and barre shapes. An x means do not play that string, an o means play it open.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="promo" aria-labelledby="promo-title">
+    <p class="promo-kicker" id="promo-title">Built from prompts, by CMeIn</p>
+    <blockquote class="promo-prompt num" id="promo-prompt"></blockquote>
+    <div class="promo-foot">
+      <button type="button" class="promo-next" id="promo-next">Another prompt</button>
+      <a class="promo-link" href="https://cmein.com?utm_source=practice-kit&amp;utm_medium=app&amp;utm_campaign=footer" rel="noopener">
+        What CMeIn makes from a few selfies
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </footer>
+</div>
+
+<dialog class="about" id="about-dialog" aria-labelledby="about-title">
+  <h2 id="about-title">About Practice Kit</h2>
+  <p>Five free tools for practising: a tuner with a drone, a metronome, a riff trainer, an interval trainer and a chord book. Everything runs in your browser. There is no account, no tracking and no server: the microphone is read locally and never leaves the page.</p>
+  <p>The riff trainer ships original exercises and traditional tunes that are out of copyright. Tablature of copyrighted songs needs a licence from the music publisher, so none is included. Paste your own instead.</p>
+  <p>Built from prompts by the team behind <a href="https://cmein.com?utm_source=practice-kit&amp;utm_medium=app&amp;utm_campaign=about" rel="noopener">CMeIn</a>.</p>
+  <button type="button" class="btn btn-primary" id="about-close">Close</button>
+</dialog>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

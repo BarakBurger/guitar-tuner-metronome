@@ -1,0 +1,413 @@
+// Riff trainer. Draws tablature, plays it back on the audio clock and walks a playhead
+// across it so you can see where the beat is while you hear it.
+//
+// On copyright: tablature of a copyrighted song is a representation of a copyrighted
+// composition, and the music publishers have taken that position since the OLGA takedown
+// in 2006. The licensed sites pay for it. So nothing here is a copyrighted song. What ships
+// is technical exercises, which are not compositions, and tunes whose copyright has expired.
+// Anything else, you paste in yourself and it stays in your browser.
+
+import { ensureAudio, audioCtx, masterOut, blip } from './audio.js';
+import { midiToFreq } from './theory.js';
+
+const STANDARD = [40, 45, 50, 55, 59, 64];   // string 0 is the low E
+const STRING_LABELS = ['E', 'A', 'D', 'G', 'B', 'e'];
+
+const n = (s, f, d = 0.5) => ({ s, f, d });
+
+function chromatic() {
+  const out = [];
+  for (let s = 0; s < 6; s++) for (let f = 1; f <= 4; f++) out.push(n(s, f));
+  return out;
+}
+
+function pentatonic() {
+  const box = [[0, 5], [0, 8], [1, 5], [1, 7], [2, 5], [2, 7], [3, 5], [3, 7], [4, 5], [4, 8], [5, 5], [5, 8]];
+  return [...box, ...[...box].reverse().slice(1)].map(([s, f]) => n(s, f));
+}
+
+function bluesE() {
+  const bar = [n(0, 0, 1), n(1, 2, 1), n(0, 0, 1), n(1, 4, 1)];
+  return [...bar, ...bar, ...bar, ...bar];
+}
+
+export const RIFFS = [
+  {
+    id: 'chromatic',
+    name: 'Chromatic warm up (1 2 3 4)',
+    about: 'One finger per fret, across all six strings. The point is an even gap between every note, not speed. Start slow enough that the click and the note land together.',
+    beatsPerBar: 4,
+    notes: chromatic(),
+  },
+  {
+    id: 'pentatonic',
+    name: 'A minor pentatonic, box 1',
+    about: 'The first shape most people learn, up and back down. Keep the picking hand strict: down on the beat, up off it.',
+    beatsPerBar: 4,
+    notes: pentatonic(),
+  },
+  {
+    id: 'sixteenths',
+    name: 'Sixteenth note picking drill',
+    about: 'One note, sixteen times a bar, on one string. Nothing to think about except whether you are early or late.',
+    beatsPerBar: 4,
+    notes: Array.from({ length: 16 }, () => n(2, 5, 0.25)),
+  },
+  {
+    id: 'skipping',
+    name: 'String skipping arpeggio',
+    about: 'C major across skipped strings. The jump is where timing falls apart, so let the click tell you when it does.',
+    beatsPerBar: 4,
+    notes: [n(1, 3), n(3, 0), n(2, 2), n(4, 1), n(2, 2), n(3, 0), n(1, 3), n(1, 3)],
+  },
+  {
+    id: 'blues',
+    name: 'Blues bass line in E',
+    about: 'The shuffle bass figure, four bars of it, played straight. Add the swing yourself once the straight version is locked.',
+    beatsPerBar: 4,
+    notes: bluesE(),
+  },
+  {
+    id: 'ode',
+    name: 'Ode to Joy (Beethoven, 1824)',
+    about: 'Out of copyright, and a good first melody: it stays on two strings and every note is a beat long.',
+    beatsPerBar: 4,
+    notes: [
+      n(5, 0, 1), n(5, 0, 1), n(5, 1, 1), n(5, 3, 1),
+      n(5, 3, 1), n(5, 1, 1), n(5, 0, 1), n(4, 3, 1),
+      n(4, 1, 1), n(4, 1, 1), n(4, 3, 1), n(5, 0, 1),
+      n(5, 0, 1), n(4, 3, 1), n(4, 3, 2),
+    ],
+  },
+  {
+    id: 'twinkle',
+    name: 'Ah vous dirai-je, maman (1761)',
+    about: 'The tune everybody knows as Twinkle Twinkle. Published in 1761, so it is nobody’s property now.',
+    beatsPerBar: 4,
+    notes: [
+      n(4, 1, 1), n(4, 1, 1), n(5, 3, 1), n(5, 3, 1),
+      n(5, 5, 1), n(5, 5, 1), n(5, 3, 2),
+      n(5, 1, 1), n(5, 1, 1), n(5, 0, 1), n(5, 0, 1),
+      n(4, 3, 1), n(4, 3, 1), n(4, 1, 2),
+    ],
+  },
+];
+
+// --------------------------------------------------------------- ascii tab
+
+/**
+ * Parse six lines of ASCII tab into notes. Every column of the tab becomes one beat,
+ * which is deliberate: this is a timing drill, not a transcription tool.
+ * Returns { notes, warning } or throws with a message worth showing the user.
+ */
+export function parseTab(text) {
+  const lines = text.split(/\r?\n/)
+    .map((l) => l.replace(/\s+$/, ''))
+    .filter((l) => (l.match(/-/g) || []).length >= 3);
+
+  if (lines.length < 6) {
+    throw new Error('That needs six lines of tab, one per string, each with dashes between the notes.');
+  }
+  const six = lines.slice(0, 6);
+
+  // Work out which way up it is. Written tab normally puts the high E on top.
+  const firstLabel = (six[0].trim()[0] || '').toLowerCase();
+  const lastLabel = (six[5].trim()[0] || '').toLowerCase();
+  let topIsHigh = true;
+  if (firstLabel === 'e' && lastLabel === 'e') {
+    // Both ends are E. The capital one is the low string in the usual convention.
+    topIsHigh = six[0].trim()[0] === 'e';
+  } else if ('ead'.includes(firstLabel) && firstLabel === 'e') {
+    topIsHigh = false;
+  }
+
+  const bodies = six.map((line) => {
+    const bar = line.indexOf('|');
+    return bar >= 0 && bar <= 3 ? line.slice(bar + 1) : line.replace(/^[A-Ga-g#b]{1,2}/, '');
+  });
+
+  const width = Math.max(...bodies.map((b) => b.length));
+  const notes = [];
+  const skipUntil = new Array(6).fill(-1);
+
+  for (let col = 0; col < width; col++) {
+    const here = [];
+    for (let row = 0; row < 6; row++) {
+      if (col < skipUntil[row]) continue;
+      const ch = bodies[row][col];
+      if (!ch || ch < '0' || ch > '9') continue;
+      let fretText = ch;
+      const next = bodies[row][col + 1];
+      if (next >= '0' && next <= '9') { fretText += next; skipUntil[row] = col + 2; }
+      const fret = Number(fretText);
+      if (fret > 24) continue;
+      here.push({ row, fret });
+    }
+    if (!here.length) continue;
+    here.forEach(({ row, fret }, i) => {
+      const s = topIsHigh ? 5 - row : row;
+      notes.push({ s, f: fret, d: 1, chord: i > 0 });
+    });
+  }
+
+  if (!notes.length) throw new Error('No fret numbers were found in that tab.');
+  if (notes.length > 256) throw new Error('That is longer than 256 notes. Paste a section of it instead.');
+  return { notes, topIsHigh };
+}
+
+// ----------------------------------------------------------------- module
+
+export function initRiffs(root, getA4) {
+  const $ = (id) => root.querySelector(id);
+
+  const select = $('#riff-select');
+  const about = $('#riff-about');
+  const frame = $('#tab-frame');
+  const grid = $('#tab-grid');
+  const bpmSlider = $('#riff-bpm');
+  const bpmValue = $('#riff-bpm-value');
+  const clickBox = $('#riff-click');
+  const notesBox = $('#riff-notes');
+  const loopBox = $('#riff-loop');
+  const playBtn = $('#riff-play');
+  const status = $('#riff-status');
+  const ownText = $('#own-tab-text');
+  const ownLoad = $('#own-tab-load');
+  const ownError = $('#own-tab-error');
+
+  let current = RIFFS[0];
+  let columns = [];        // one entry per visual column: { notes:[], beat }
+  let playing = false;
+  let timer = null;
+  let raf = null;
+  let startTime = 0;
+  let totalBeats = 0;
+  const marks = [];        // { col, time } waiting to be drawn
+
+  RIFFS.forEach((r) => {
+    const o = document.createElement('option');
+    o.value = r.id; o.textContent = r.name;
+    select.appendChild(o);
+  });
+
+  function buildColumns(riff) {
+    const cols = [];
+    let beat = 0;
+    riff.notes.forEach((note) => {
+      if (note.chord && cols.length) {
+        cols[cols.length - 1].notes.push(note);
+        return;
+      }
+      cols.push({ notes: [note], beat, d: note.d });
+      beat += note.d;
+    });
+    totalBeats = beat;
+    return cols;
+  }
+
+  function render() {
+    grid.innerHTML = '';
+    columns = buildColumns(current);
+
+    const labels = document.createElement('div');
+    labels.className = 'tab-col tab-labels';
+    for (let row = 5; row >= 0; row--) {
+      const cell = document.createElement('span');
+      cell.className = 'tab-cell';
+      cell.textContent = STRING_LABELS[row];
+      labels.appendChild(cell);
+    }
+    grid.appendChild(labels);
+
+    let runningBeat = 0;
+    columns.forEach((col, i) => {
+      if (i > 0 && Math.floor(runningBeat) % current.beatsPerBar === 0 && runningBeat % current.beatsPerBar === 0) {
+        const barline = document.createElement('div');
+        barline.className = 'tab-barline';
+        grid.appendChild(barline);
+      }
+      runningBeat += col.d;
+
+      const el = document.createElement('div');
+      el.className = 'tab-col';
+      el.dataset.col = String(i);
+      for (let row = 5; row >= 0; row--) {
+        const cell = document.createElement('span');
+        cell.className = 'tab-cell';
+        const hit = col.notes.find((note) => note.s === row);
+        cell.textContent = hit ? String(hit.f) : '·';
+        if (hit) cell.dataset.hit = 'true';
+        el.appendChild(cell);
+      }
+      grid.appendChild(el);
+    });
+
+    grid.setAttribute('aria-label',
+      `${current.name}. ${columns.length} notes, ${totalBeats} beats.`);
+    about.textContent = current.about;
+  }
+
+  function scheduleRun(when) {
+    const c = audioCtx();
+    const spb = 60 / Number(bpmSlider.value);
+    const countIn = clickBox.checked ? current.beatsPerBar : 0;
+
+    for (let b = 0; b < countIn; b++) {
+      clickAt(when + b * spb, b === 0);
+    }
+    const t0 = when + countIn * spb;
+
+    if (clickBox.checked) {
+      for (let b = 0; b < Math.ceil(totalBeats); b++) {
+        clickAt(t0 + b * spb, b % current.beatsPerBar === 0);
+      }
+    }
+
+    columns.forEach((col, i) => {
+      const at = t0 + col.beat * spb;
+      if (notesBox.checked) {
+        col.notes.forEach((note) => {
+          const midi = STANDARD[note.s] + note.f;
+          blip(midiToFreq(midi, getA4()), at, {
+            duration: Math.max(0.25, col.d * spb * 0.95),
+            type: 'triangle',
+            gain: 0.22,
+          });
+        });
+      }
+      marks.push({ col: i, time: at });
+    });
+
+    return t0 + totalBeats * spb;
+  }
+
+  function clickAt(time, accent) {
+    const c = audioCtx();
+    const osc = c.createOscillator();
+    const env = c.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(accent ? 1600 : 1100, time);
+    env.gain.setValueAtTime(0.0001, time);
+    env.gain.exponentialRampToValueAtTime(accent ? 0.34 : 0.2, time + 0.002);
+    env.gain.exponentialRampToValueAtTime(0.0001, time + 0.04);
+    osc.connect(env).connect(masterOut());
+    osc.start(time);
+    osc.stop(time + 0.06);
+  }
+
+  function highlight(col) {
+    grid.querySelectorAll('.tab-col[data-col]').forEach((el) => {
+      const on = Number(el.dataset.col) === col;
+      el.dataset.now = String(on);
+      if (on) {
+        const left = el.offsetLeft - frame.clientWidth / 2 + el.clientWidth / 2;
+        frame.scrollTo({ left, behavior: 'smooth' });
+      }
+    });
+  }
+
+  function paint() {
+    const c = audioCtx();
+    while (marks.length && marks[0].time <= c.currentTime) {
+      highlight(marks.shift().col);
+    }
+    raf = requestAnimationFrame(paint);
+  }
+
+  function start() {
+    ensureAudio();
+    const c = audioCtx();
+    playing = true;
+    marks.length = 0;
+    startTime = c.currentTime + 0.12;
+    let end = scheduleRun(startTime);
+
+    playBtn.textContent = 'Stop';
+    playBtn.dataset.on = 'true';
+    status.textContent = clickBox.checked
+      ? `Counting in one bar, then ${current.name} at ${bpmSlider.value} BPM.`
+      : `Playing ${current.name} at ${bpmSlider.value} BPM.`;
+    raf = requestAnimationFrame(paint);
+
+    timer = setInterval(() => {
+      if (!playing) return;
+      if (audioCtx().currentTime > end - 0.5) {
+        if (loopBox.checked) {
+          end = scheduleRun(end);
+        } else if (audioCtx().currentTime > end) {
+          stop('Finished.');
+        }
+      }
+    }, 120);
+  }
+
+  function stop(message) {
+    playing = false;
+    clearInterval(timer);
+    cancelAnimationFrame(raf);
+    marks.length = 0;
+    grid.querySelectorAll('.tab-col[data-col]').forEach((el) => { el.dataset.now = 'false'; });
+    playBtn.textContent = 'Play';
+    playBtn.dataset.on = 'false';
+    status.textContent = message || 'Stopped.';
+  }
+
+  select.addEventListener('change', () => {
+    const was = playing;
+    if (was) stop();
+    current = RIFFS.find((r) => r.id === select.value) || RIFFS[0];
+    render();
+    frame.scrollTo({ left: 0 });
+  });
+
+  function setBpm(v) {
+    const next = Math.min(240, Math.max(30, v));
+    bpmSlider.value = String(next);
+    bpmValue.textContent = String(next);
+    if (playing) { stop(); start(); }
+  }
+  bpmSlider.addEventListener('input', () => { bpmValue.textContent = bpmSlider.value; });
+  bpmSlider.addEventListener('change', () => setBpm(Number(bpmSlider.value)));
+  $('#riff-bpm-up').addEventListener('click', () => setBpm(Number(bpmSlider.value) + 5));
+  $('#riff-bpm-down').addEventListener('click', () => setBpm(Number(bpmSlider.value) - 5));
+
+  playBtn.addEventListener('click', () => (playing ? stop() : start()));
+  [clickBox, notesBox, loopBox].forEach((box) => {
+    box.addEventListener('change', () => { if (playing) { stop(); start(); } });
+  });
+
+  ownLoad.addEventListener('click', () => {
+    ownError.hidden = true;
+    let parsed;
+    try {
+      parsed = parseTab(ownText.value);
+    } catch (err) {
+      ownError.hidden = false;
+      ownError.textContent = err.message;
+      return;
+    }
+    if (playing) stop();
+    current = {
+      id: 'own',
+      name: 'Your tab',
+      about: `Loaded from what you pasted: ${parsed.notes.length} notes, one beat each, read with the ${parsed.topIsHigh ? 'high' : 'low'} E on top.`,
+      beatsPerBar: 4,
+      notes: parsed.notes,
+    };
+    if (!RIFFS.some((r) => r.id === 'own')) {
+      const o = document.createElement('option');
+      o.value = 'own'; o.textContent = 'Your tab';
+      select.appendChild(o);
+      RIFFS.push(current);
+    } else {
+      RIFFS[RIFFS.findIndex((r) => r.id === 'own')] = current;
+    }
+    select.value = 'own';
+    render();
+    frame.scrollTo({ left: 0 });
+    status.textContent = 'Your tab is loaded. Press Play.';
+  });
+
+  render();
+  return { stop: () => { if (playing) stop(); } };
+}

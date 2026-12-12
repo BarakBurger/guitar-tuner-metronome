@@ -1,0 +1,17 @@
+{
+  "name": "practice-kit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A free guitar tuner, metronome, drone, interval trainer and chord book that run entirely in the browser.",
+  "license": "MIT",
+  "scripts": {
+    "serve": "python3 -m http.server 8099 --directory docs",
+    "sync": "cap sync android",
+    "open:android": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/cli": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  }
+}

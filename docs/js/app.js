@@ -1,0 +1,158 @@
+// Shell: navigation, routing and the one piece of state the tools share, the reference pitch.
+
+import { initTuner } from './tuner.js';
+import { initMetronome } from './metronome.js';
+import { initDrone } from './drone.js';
+import { initEar } from './ear.js';
+import { initChords } from './chords.js';
+import { initRiffs } from './riffs.js';
+
+const ICON = {
+  tuner: '<path d="M12 3v12.5"/><circle cx="9" cy="18" r="3"/><path d="M12 6l7-2v11.5"/><circle cx="16" cy="15.5" r="3"/>',
+  metronome: '<path d="M9 3h6l4 18H5L9 3z"/><path d="M7.5 14h9"/><path d="M12 17V7"/>',
+  riffs: '<path d="M3 6h18"/><path d="M3 10h18"/><path d="M3 14h18"/><path d="M3 18h18"/><circle cx="8" cy="10" r="1.6" fill="currentColor"/><circle cx="15" cy="14" r="1.6" fill="currentColor"/>',
+  ear: '<path d="M6 8a6 6 0 1 1 12 0c0 3-2 4-3 6s-1 4-3 4a3 3 0 0 1-3-3"/><path d="M9 9a3 3 0 0 1 5 2"/>',
+  chords: '<path d="M4 4v16"/><path d="M9 4v16"/><path d="M15 4v16"/><path d="M20 4v16"/><path d="M4 9h16"/><path d="M4 15h16"/>',
+};
+
+const TOOLS = [
+  { id: 'tuner',     label: 'Tuner',     title: 'Tuner' },
+  { id: 'metronome', label: 'Metro',     title: 'Metronome' },
+  { id: 'riffs',     label: 'Riffs',     title: 'Riff trainer' },
+  { id: 'ear',       label: 'Ear',       title: 'Interval trainer' },
+  { id: 'chords',    label: 'Chords',    title: 'Chord book' },
+];
+
+// ------------------------------------------------------------ shared state
+
+const STORE_KEY = 'practice-kit';
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }
+  catch { return {}; }
+}
+
+function save(patch) {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({ ...load(), ...patch }));
+  } catch { /* private browsing, or storage is off. The app works without it. */ }
+}
+
+const saved = load();
+let a4 = Number(saved.a4) || 440;
+const getA4 = () => a4;
+const setA4 = (next) => {
+  a4 = Math.min(466, Math.max(415, Math.round(next)));
+  save({ a4 });
+};
+
+// -------------------------------------------------------------------- nav
+
+const navList = document.getElementById('nav-list');
+const heading = document.getElementById('tool-heading');
+
+TOOLS.forEach((tool) => {
+  const li = document.createElement('li');
+  const a = document.createElement('a');
+  a.className = 'nav-link';
+  a.href = `#${tool.id}`;
+  a.dataset.tool = tool.id;
+  a.innerHTML =
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ` +
+    `stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[tool.id]}</svg>` +
+    `<span>${tool.label}</span>`;
+  li.appendChild(a);
+  navList.appendChild(li);
+});
+
+const tools = {};
+let firstPaint = true;
+
+function show(id, { focus = true } = {}) {
+  const tool = TOOLS.find((t) => t.id === id) || TOOLS[0];
+
+  TOOLS.forEach((t) => {
+    document.getElementById(`panel-${t.id}`).hidden = t.id !== tool.id;
+  });
+  navList.querySelectorAll('.nav-link').forEach((link) => {
+    if (link.dataset.tool === tool.id) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+
+  heading.textContent = tool.title;
+  document.title = `${tool.title} · Practice Kit`;
+
+  // The microphone, the drone and the riff player all stop when you leave their page:
+  // the mic for privacy, the other two because they are tied to what is on screen.
+  // The metronome is the exception and keeps running on purpose, because practising a
+  // chord shape or a scale against a click you started earlier is the whole point of it.
+  if (tool.id !== 'tuner' && tools.tuner) tools.tuner.stop();
+  if (tool.id !== 'tuner' && tools.drone) tools.drone.stop();
+  if (tool.id !== 'riffs' && tools.riffs) tools.riffs.stop();
+  if (tool.id === 'tuner' && tools.tuner) tools.tuner.paintA4();
+
+  save({ tool: tool.id });
+
+  // Screen readers need to be told the page changed; moving focus to the heading does it.
+  if (focus && !firstPaint) heading.focus();
+  firstPaint = false;
+}
+
+function routeFromHash() {
+  const id = location.hash.replace('#', '');
+  show(TOOLS.some((t) => t.id === id) ? id : (saved.tool || 'tuner'));
+}
+
+window.addEventListener('hashchange', routeFromHash);
+
+// ------------------------------------------------------------------ boot
+
+const main = document.getElementById('main');
+tools.tuner = initTuner(main, getA4, setA4);
+tools.metronome = initMetronome(main);
+tools.drone = initDrone(main, getA4);   // its card lives inside the tuner page
+tools.riffs = initRiffs(main, getA4);
+tools.ear = initEar(main, getA4);
+tools.chords = initChords(main, getA4);
+
+routeFromHash();
+
+// ----------------------------------------------------------------- about
+
+const dialog = document.getElementById('about-dialog');
+document.getElementById('about-btn').addEventListener('click', () => dialog.showModal());
+document.getElementById('about-close').addEventListener('click', () => dialog.close());
+
+// Stop everything when the page is hidden: a metronome playing from a backgrounded tab
+// is a bug, and an open microphone is worse.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'hidden') return;
+  if (tools.tuner) tools.tuner.stop();
+  if (tools.drone) tools.drone.stop();
+});
+
+// ----------------------------------------------------------------- promo
+
+// A light CMeIn strip under the tool. The prompts are real: the first one is what
+// started this app, the rest are the kind of scene CMeIn is asked for.
+const PROMPTS = [
+  'Build me a metronome and a guitar tuner, and a few more things to do with music. Dark, focused, works on a phone.',
+  'Two photos off my phone. Put me at a Paris cafe corner with a coffee, late afternoon light, like someone I was with took it.',
+  'Me working the grill at a block party, mid sentence, nobody posing.',
+  'On a porch with a golden retriever, morning, same face I have now.',
+  'At an easel in an art class, paint on my hands, caught between brushstrokes.',
+];
+
+const promptEl = document.getElementById('promo-prompt');
+let promptIndex = Math.floor(Math.random() * PROMPTS.length);
+
+function paintPrompt() {
+  promptEl.textContent = PROMPTS[promptIndex % PROMPTS.length];
+}
+
+document.getElementById('promo-next').addEventListener('click', () => {
+  promptIndex++;
+  paintPrompt();
+});
+
+paintPrompt();
