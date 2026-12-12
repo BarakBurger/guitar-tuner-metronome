@@ -13,6 +13,14 @@ import { midiToFreq } from './theory.js';
 const STANDARD = [40, 45, 50, 55, 59, 64];   // string 0 is the low E
 const STRING_LABELS = ['E', 'A', 'D', 'G', 'B', 'e'];
 
+// Twenty five items in one flat list is a scroll, not a choice. The native picker stays,
+// because on a phone the system one beats anything we could draw, but it gets groups.
+export const GROUP_LABELS = {
+  drill: 'Drills',
+  ours: 'Written for this app',
+  classical: 'Out of copyright',
+};
+
 const n = (s, f, d = 0.5) => ({ s, f, d });
 
 function chromatic() {
@@ -35,6 +43,7 @@ function bluesE() {
 export const RIFFS = [
   {
     id: 'chromatic',
+    group: 'drill',
     name: 'Chromatic warm up (1 2 3 4)',
     about: 'One finger per fret, across all six strings. The point is an even gap between every note, not speed. Start slow enough that the click and the note land together.',
     beatsPerBar: 4,
@@ -42,6 +51,7 @@ export const RIFFS = [
   },
   {
     id: 'pentatonic',
+    group: 'drill',
     name: 'A minor pentatonic, box 1',
     about: 'The first shape most people learn, up and back down. Keep the picking hand strict: down on the beat, up off it.',
     beatsPerBar: 4,
@@ -49,6 +59,7 @@ export const RIFFS = [
   },
   {
     id: 'sixteenths',
+    group: 'drill',
     name: 'Sixteenth note picking drill',
     about: 'One note, sixteen times a bar, on one string. Nothing to think about except whether you are early or late.',
     beatsPerBar: 4,
@@ -56,6 +67,7 @@ export const RIFFS = [
   },
   {
     id: 'skipping',
+    group: 'drill',
     name: 'String skipping arpeggio',
     about: 'C major across skipped strings. The jump is where timing falls apart, so let the click tell you when it does.',
     beatsPerBar: 4,
@@ -63,6 +75,7 @@ export const RIFFS = [
   },
   {
     id: 'blues',
+    group: 'drill',
     name: 'Blues bass line in E',
     about: 'The shuffle bass figure, four bars of it, played straight. Add the swing yourself once the straight version is locked.',
     beatsPerBar: 4,
@@ -70,6 +83,7 @@ export const RIFFS = [
   },
   {
     id: 'ode',
+    group: 'classical',
     name: 'Ode to Joy, both halves (Beethoven, 1824)',
     about: 'Both halves, which differ only at the end: the first lands on D, the second comes home to C. Out of copyright and a good first melody, because it stays on two strings and every note is a beat long.',
     beatsPerBar: 4,
@@ -87,6 +101,7 @@ export const RIFFS = [
   // --- Written for this app, so there is nothing to license. Take them. ---
   {
     id: 'drone-e',
+    group: 'ours',
     name: 'Open E drone (original)',
     about: 'The open low E is the pulse and everything answers it. Four bars of eighth notes in E minor, and the third and fourth climb before coming home. Written for this app, so it is yours to keep.',
     beatsPerBar: 4,
@@ -99,6 +114,7 @@ export const RIFFS = [
   },
   {
     id: 'am-roll',
+    group: 'ours',
     name: 'A minor roll (original)',
     about: 'A fingerpicked roll through A minor, F, C and G, twice around, three beats to each chord. Written for this app. Thumb on the bass note, the same two fingers on the rest, and the second time ends a step higher.',
     beatsPerBar: 3,
@@ -115,6 +131,7 @@ export const RIFFS = [
   },
   {
     id: 'd-groove',
+    group: 'ours',
     name: 'D groove (original)',
     about: 'A single note riff on the D string and the one above it, built on D, E, F, G and A. Four bars, and the third one reaches up before falling back. Written for this app. Keep the picking hand moving even on the held notes.',
     beatsPerBar: 4,
@@ -127,6 +144,7 @@ export const RIFFS = [
   },
   {
     id: 'furelise',
+    group: 'classical',
     name: 'F\u00FCr Elise, first section (Beethoven, 1810)',
     about: 'The whole first section, not just the famous nine notes, with the left hand bass folded into the same line. Mostly on the top string. Beethoven died in 1827, so there is nothing to license, and the arrangement is ours.',
     beatsPerBar: 3,
@@ -143,6 +161,7 @@ export const RIFFS = [
   },
   {
     id: 'minuet',
+    group: 'classical',
     name: 'Minuet in G, first phrase (Petzold, 1725)',
     about: 'The full eight bar phrase, from Bach\u2019s notebook, written by Petzold, who died in 1733. Long out of copyright. Three beats to the bar, and the first note of each bar is the one to land on. It climbs to the 15th fret, so it is also a reason to look further up the neck.',
     beatsPerBar: 3,
@@ -159,6 +178,7 @@ export const RIFFS = [
   },
   {
     id: 'canon',
+    group: 'classical',
     name: 'Canon in D, bass line (Pachelbel, c. 1680)',
     about: 'Eight notes that hold up half the songs you know, played twice, because a ground bass is meant to come round again. Two beats each, on the three lowest strings, which makes it a clean drill for the picking hand.',
     beatsPerBar: 4,
@@ -171,6 +191,7 @@ export const RIFFS = [
   },
   {
     id: 'prelude',
+    group: 'classical',
     name: 'Prelude in C, opening (Bach, 1722)',
     about: 'The first two bars of the first prelude, as the arpeggio it is. Bach died in 1750. Keep the picking hand even and let each note ring into the next.',
     beatsPerBar: 4,
@@ -183,6 +204,7 @@ export const RIFFS = [
   },
   {
     id: 'greensleeves',
+    group: 'classical',
     name: 'Greensleeves, first phrase (traditional, 16th century)',
     about: 'Older than copyright itself. The tune is in A minor and the whole phrase stays on the top string. Three beats to the bar.',
     beatsPerBar: 3,
@@ -195,6 +217,7 @@ export const RIFFS = [
   },
   {
     id: 'blues-a',
+    group: 'ours',
     name: 'Twelve bar blues in A (original)',
     about: 'The full twelve bars, four notes to each, written for this app. The twelve bar form is a form and not a song, so there is nothing here to license. Once this is steady, swing it.',
     beatsPerBar: 4,
@@ -215,6 +238,7 @@ export const RIFFS = [
   },
   {
     id: 'moonlight',
+    group: 'classical',
     name: 'Moonlight Sonata, opening (Beethoven, 1801)',
     about: 'The arpeggio the first movement is built on, in C sharp minor. Beethoven died in 1827. Let every note ring and do not rush the climb.',
     beatsPerBar: 3,
@@ -227,6 +251,7 @@ export const RIFFS = [
   },
   {
     id: 'chug-e',
+    group: 'ours',
     name: 'Palm mute chug in E (original)',
     about: 'Four bars on the low E with the hand resting on the strings by the bridge. Nothing to learn and everything to get even. Written for this app.',
     beatsPerBar: 4,
@@ -239,6 +264,7 @@ export const RIFFS = [
   },
   {
     id: 'folk-g',
+    group: 'ours',
     name: 'Folk picking in G (original)',
     about: 'Thumb on the bass note, fingers on the three above it, through G, E minor, C and D. Written for this app. The bass note is the only one that moves between chords.',
     beatsPerBar: 3,
@@ -251,6 +277,7 @@ export const RIFFS = [
   },
   {
     id: 'harmonic-a',
+    group: 'ours',
     name: 'A harmonic minor run (original)',
     about: 'The scale with the raised seventh, which is where its sound comes from: the step from G sharp up to A is a semitone and the one below it is a tone and a half. Up and down, twice. Written for this app.',
     beatsPerBar: 4,
@@ -263,6 +290,7 @@ export const RIFFS = [
   },
   {
     id: 'octaves-g',
+    group: 'ours',
     name: 'Octave jumps in G (original)',
     about: 'The same note low and high, back to back, up the scale. The jump is the exercise: the fretting hand has to arrive without feeling for it. Written for this app.',
     beatsPerBar: 4,
@@ -275,6 +303,7 @@ export const RIFFS = [
   },
   {
     id: 'walking-c',
+    group: 'ours',
     name: 'Walking bass in C (original)',
     about: 'One note a beat, walking through C, F and G and landing back on C. Written for this app. The point is that the first note of each bar is the chord and the rest are the way there.',
     beatsPerBar: 4,
@@ -286,7 +315,44 @@ export const RIFFS = [
     ],
   },
   {
+    id: 'fifth',
+    group: 'classical',
+    name: 'Symphony No. 5, opening (Beethoven, 1808)',
+    about: 'Three short and one long, twice, the second a step lower. Four notes that everyone on earth can hum. Beethoven died in 1827. Hold the long note its full length: the silence after it is half the effect.',
+    beatsPerBar: 4,
+    notes: [
+      n(5, 3, 0.5), n(5, 3, 0.5), n(5, 3, 0.5), n(4, 4, 2.5),
+      n(5, 1, 0.5), n(5, 1, 0.5), n(5, 1, 0.5), n(4, 3, 2.5),
+      n(5, 3, 0.5), n(5, 3, 0.5), n(5, 3, 0.5), n(4, 4, 2.5),
+      n(5, 1, 0.5), n(5, 1, 0.5), n(5, 1, 0.5), n(4, 3, 2.5),
+    ],
+  },
+  {
+    id: 'toccata',
+    group: 'classical',
+    name: 'Toccata in D minor, opening (Bach, c. 1704)',
+    about: 'The turn, the long held note, then the run down. Bach died in 1750. Written an octave lower than the organ so it sits on the top two strings.',
+    beatsPerBar: 4,
+    notes: [
+      n(5, 5, 0.5), n(5, 3, 0.5), n(5, 5, 3),
+      n(5, 3, 0.5), n(5, 1, 0.5), n(5, 0, 0.5), n(4, 3, 0.5), n(4, 2, 0.5), n(4, 3, 1.5),
+    ],
+  },
+  {
+    id: 'funeral',
+    group: 'classical',
+    name: 'Funeral March, opening (Chopin, 1839)',
+    about: 'From the second piano sonata, moved to A minor so it lies under the hand. Chopin died in 1849. Four on the spot, two steps up, two steps back, and home.',
+    beatsPerBar: 4,
+    notes: [
+      n(5, 5, 1), n(5, 5, 1), n(5, 5, 1), n(5, 5, 1),
+      n(5, 8, 1), n(5, 8, 1), n(5, 7, 1), n(5, 7, 1),
+      n(5, 5, 4),
+    ],
+  },
+  {
     id: 'twinkle',
+    group: 'classical',
     name: 'Ah vous dirai-je, maman, whole tune (1761)',
     about: 'The tune everybody knows as Twinkle Twinkle. Published in 1761, so it is nobody’s property now.',
     beatsPerBar: 4,
@@ -399,11 +465,41 @@ export function initRiffs(root, getA4) {
   const marks = [];        // { col, time } waiting to be drawn
   let bus = null;
 
-  RIFFS.forEach((r) => {
-    const o = document.createElement('option');
-    o.value = r.id; o.textContent = r.name;
-    select.appendChild(o);
-  });
+  function bars(riff) {
+    const beats = riff.notes.reduce((a, b) => a + b.d, 0);
+    return Math.round(beats / riff.beatsPerBar);
+  }
+
+  function fillSelect() {
+    select.innerHTML = '';
+    Object.entries(GROUP_LABELS).forEach(([key, label]) => {
+      const inGroup = RIFFS.filter((r) => r.group === key);
+      if (!inGroup.length) return;
+      const g = document.createElement('optgroup');
+      g.label = label;
+      inGroup.forEach((r) => {
+        const o = document.createElement('option');
+        o.value = r.id;
+        const b = bars(r);
+        o.textContent = `${r.name}  \u00B7  ${b} ${b === 1 ? "bar" : "bars"}`;
+        g.appendChild(o);
+      });
+      select.appendChild(g);
+    });
+    // Anything without a group, which is only a pasted tab, goes at the end on its own.
+    const loose = RIFFS.filter((r) => !r.group);
+    if (loose.length) {
+      const g = document.createElement('optgroup');
+      g.label = 'Yours';
+      loose.forEach((r) => {
+        const o = document.createElement('option');
+        o.value = r.id; o.textContent = r.name;
+        g.appendChild(o);
+      });
+      select.appendChild(g);
+    }
+  }
+  fillSelect();
 
   function buildColumns(riff) {
     const cols = [];
@@ -614,14 +710,9 @@ export function initRiffs(root, getA4) {
       beatsPerBar: 4,
       notes: parsed.notes,
     };
-    if (!RIFFS.some((r) => r.id === 'own')) {
-      const o = document.createElement('option');
-      o.value = 'own'; o.textContent = 'Your tab';
-      select.appendChild(o);
-      RIFFS.push(current);
-    } else {
-      RIFFS[RIFFS.findIndex((r) => r.id === 'own')] = current;
-    }
+    const at = RIFFS.findIndex((r) => r.id === 'own');
+    if (at === -1) RIFFS.push(current); else RIFFS[at] = current;
+    fillSelect();
     select.value = 'own';
     render();
     frame.scrollTo({ left: 0 });
