@@ -543,6 +543,6 @@ body {
 
 /* The wordmark carries the app's full name, so it is set smaller than a brand
    mark would be and the ampersand is dimmed to keep the two halves readable. */
-.wordmark { font-size: 15px; line-height: 1.2; }
+.wordmark { font-size: 15px; line-height: 1.2; white-space: nowrap; }
 .wordmark-amp { color: var(--text-faint); }
 @media (min-width: 1024px) { .wordmark { font-size: 19px; } }
