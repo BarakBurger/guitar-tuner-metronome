@@ -1,13 +1,24 @@
 # Getting Guitar Tuner & Metronome onto Play
 
-Checked on 12 December 2026. `tools/play-upload.sh --check` currently answers
-`Package not found: com.cmein.music`, which is the first item below and nothing else.
+Checked on 12 December 2026.
+
+**The app now exists.** Barak created it in Play Console: *Guitar Tuner & Metronome*,
+`com.cmein.music`, app id 4974741773867156965, status Draft.
+`tools/play-upload.sh --check` has moved on from `Package not found` to
+`The caller does not have permission`, so the only thing between here and an upload is item 2.
+
+**Default language is en-GB**, which is what the create form offered and nobody changed in time.
+It can only be moved to en-US from inside the default store listing, under Manage translations,
+and that listing does not exist yet. Deleting the draft and starting again was considered and
+dropped: Play's delete dialog warns only that the app cannot be restored, says nothing about
+whether the package name is released, and the public answers on that disagree. Not worth
+gambling `com.cmein.music` on. Change it when the listing is made, or simply add en-US beside
+en-GB, which is what you want for both markets anyway. `tools/play-upload.sh` reads the folder
+from `LANG_TAG`, so change it there at the same time.
 
 ## What only Barak can do
 
-1. **Create the app.** Play Console, All apps, Create app. Name *Guitar Tuner & Metronome*, package
-   `com.cmein.music`, app not game, free. The Play Developer API cannot create an app, so
-   there is no way around this one.
+1. ~~**Create the app.**~~ Done on 12 December 2026.
 2. **Let the robot in.** Users and permissions, the account
    `search-console-reader@project-3511780a-59a5-44bb-986.iam.gserviceaccount.com`, add
    `com.cmein.music`, permission *Release to testing tracks*. It can see Sunshine only today.
