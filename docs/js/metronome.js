@@ -1,6 +1,7 @@
 // Metronome. The clicks are scheduled ahead of time on the audio clock, not fired from
 // setInterval, because setInterval drifts and a drifting metronome is worse than none.
 
+import { t as tr } from './i18n.js';
 import { ensureAudio, audioCtx, createBus, killBus } from './audio.js';
 import { tempoName } from './theory.js';
 
@@ -46,7 +47,7 @@ export function initMetronome(root) {
       if (i === 0) dot.dataset.accent = 'true';
       dots.appendChild(dot);
     }
-    dots.setAttribute('aria-label', `${beatsPerBar} beats in the bar, the first accented`);
+    dots.setAttribute('aria-label', tr('metro.bar', { count: beatsPerBar }));
   }
 
   function schedule(beatIndex, time) {
@@ -98,7 +99,7 @@ export function initMetronome(root) {
     nextNoteTime = audioCtx().currentTime + 0.08;
     timer = setInterval(scheduler, LOOKAHEAD_MS);
     raf = requestAnimationFrame(paint);
-    toggle.textContent = 'Stop';
+    toggle.textContent = tr('metro.stop');
     toggle.dataset.on = 'true';
   }
 
@@ -110,7 +111,7 @@ export function initMetronome(root) {
     bus = null;
     queue.length = 0;
     [...dots.children].forEach((d) => { d.dataset.lit = 'false'; });
-    toggle.textContent = 'Start';
+    toggle.textContent = tr('metro.start');
     toggle.dataset.on = 'false';
   }
 
@@ -135,18 +136,24 @@ export function initMetronome(root) {
     taps = taps.filter((t) => now - t < 2500);
     taps.push(now);
     if (taps.length < 2) {
-      tapHint.textContent = 'Keep tapping in time.';
+      tapHint.textContent = tr('metro.tapmore');
       return;
     }
     const gaps = [];
     for (let i = 1; i < taps.length; i++) gaps.push(taps[i] - taps[i - 1]);
     const avg = gaps.reduce((a, b) => a + b, 0) / gaps.length;
     setBpm(60000 / avg);
-    tapHint.textContent = `Set from ${taps.length} taps. Keep going to refine it.`;
+    tapHint.textContent = tr('metro.tapset', { count: taps.length });
   });
 
   drawDots();
   setBpm(bpm);
 
-  return { stop: () => { if (running) stop(); } };
+  function retranslate() {
+    drawDots();
+    toggle.textContent = tr(running ? 'metro.stop' : 'metro.start');
+    bpmName.textContent = tempoName(bpm);
+  }
+
+  return { stop: () => { if (running) stop(); }, retranslate };
 }

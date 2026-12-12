@@ -5,6 +5,7 @@
 // built around the one that has not happened yet: the next shape is on screen the whole time
 // and a countdown says how many beats are left to get there.
 
+import { t as tr } from './i18n.js';
 import { ensureAudio, audioCtx, createBus, killBus, blip } from './audio.js';
 import { parseChordName, chordDiagram } from './chords.js';
 import { CHORD_TYPES, chordShape, shapeNotes, noteName, midiToFreq } from './theory.js';
@@ -91,9 +92,7 @@ export function initChanges(root, getA4) {
     const { chords: parsed, bad } = parseProgression(input.value);
     if (bad.length) {
       errorEl.hidden = false;
-      errorEl.textContent = bad.length === 1
-        ? `I could not read "${bad[0]}". Try something like Am, F, C, G7 or Dsus4.`
-        : `I could not read ${bad.map((b) => `"${b}"`).join(', ')}.`;
+      errorEl.textContent = tr('prog.unknown', { text: bad.join('", "') });
     }
     chords = parsed;
     paintList();
@@ -150,8 +149,8 @@ export function initChanges(root, getA4) {
       paintSlot(nextName, nextDiagram, chords[(index + 1) % chords.length]);
       paintList(index);
       countEl.textContent = beatsLeft === 1
-        ? 'change now'
-        : `change in ${beatsLeft - 1}`;
+        ? tr('prog.changenow')
+        : tr('prog.changein', { count: beatsLeft - 1 });
     }
     raf = requestAnimationFrame(paint);
   }
@@ -159,7 +158,7 @@ export function initChanges(root, getA4) {
   function start() {
     if (!read()) {
       errorEl.hidden = false;
-      errorEl.textContent = 'Type some chords first, for example: Am F C G';
+      errorEl.textContent = tr('prog.empty');
       return;
     }
     ensureAudio();
@@ -168,7 +167,7 @@ export function initChanges(root, getA4) {
     playing = true;
     marks.length = 0;
     let end = scheduleRun(audioCtx().currentTime + 0.15);
-    playBtn.textContent = 'Stop';
+    playBtn.textContent = tr('prog.stop');
     playBtn.dataset.on = 'true';
     raf = requestAnimationFrame(paint);
     timer = setInterval(() => {
@@ -184,7 +183,7 @@ export function initChanges(root, getA4) {
     killBus(bus);
     bus = null;
     marks.length = 0;
-    playBtn.textContent = 'Play';
+    playBtn.textContent = tr('prog.play');
     playBtn.dataset.on = 'false';
     countEl.textContent = '';
     paintList();
@@ -218,5 +217,11 @@ export function initChanges(root, getA4) {
   });
 
   read();
-  return { stop: () => { if (playing) stop(); } };
+
+  function retranslate() {
+    playBtn.textContent = tr(playing ? 'prog.stop' : 'prog.play');
+    if (!playing) countEl.textContent = '';
+  }
+
+  return { stop: () => { if (playing) stop(); }, retranslate };
 }

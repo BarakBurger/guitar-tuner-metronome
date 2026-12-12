@@ -37,34 +37,34 @@ export function noteLabel(midi) {
 
 // Strings run low to high. Values are MIDI numbers.
 export const TUNINGS = [
-  { id: 'standard',   label: 'Guitar, standard (E A D G B E)', strings: [40, 45, 50, 55, 59, 64] },
-  { id: 'dropd',      label: 'Guitar, drop D (D A D G B E)',   strings: [38, 45, 50, 55, 59, 64] },
-  { id: 'halfstep',   label: 'Guitar, half step down',         strings: [39, 44, 49, 54, 58, 63] },
-  { id: 'fullstep',   label: 'Guitar, full step down',         strings: [38, 43, 48, 53, 57, 62] },
-  { id: 'openg',      label: 'Guitar, open G (D G D G B D)',   strings: [38, 43, 50, 55, 59, 62] },
-  { id: 'opend',      label: 'Guitar, open D (D A D F♯ A D)', strings: [38, 45, 50, 54, 57, 62] },
-  { id: 'dadgad',     label: 'Guitar, DADGAD',                 strings: [38, 45, 50, 55, 57, 62] },
-  { id: 'bass',       label: 'Bass, 4 string (E A D G)',       strings: [28, 33, 38, 43] },
-  { id: 'bass5',      label: 'Bass, 5 string (B E A D G)',     strings: [23, 28, 33, 38, 43] },
-  { id: 'ukulele',    label: 'Ukulele, standard (G C E A)',    strings: [67, 60, 64, 69] },
-  { id: 'chromatic',  label: 'Chromatic (any note)',           strings: null },
+  { id: 'standard', labelKey: 'tune.standard', strings: [40, 45, 50, 55, 59, 64] },
+  { id: 'dropd', labelKey: 'tune.dropd', strings: [38, 45, 50, 55, 59, 64] },
+  { id: 'halfstep', labelKey: 'tune.halfstep', strings: [39, 44, 49, 54, 58, 63] },
+  { id: 'fullstep', labelKey: 'tune.fullstep', strings: [38, 43, 48, 53, 57, 62] },
+  { id: 'openg', labelKey: 'tune.openg', strings: [38, 43, 50, 55, 59, 62] },
+  { id: 'opend', labelKey: 'tune.opend', strings: [38, 45, 50, 54, 57, 62] },
+  { id: 'dadgad', labelKey: 'tune.dadgad', strings: [38, 45, 50, 55, 57, 62] },
+  { id: 'bass', labelKey: 'tune.bass', strings: [28, 33, 38, 43] },
+  { id: 'bass5', labelKey: 'tune.bass5', strings: [23, 28, 33, 38, 43] },
+  { id: 'ukulele', labelKey: 'tune.ukulele', strings: [67, 60, 64, 69] },
+  { id: 'chromatic', labelKey: 'tune.chromatic', strings: null },
 ];
 
 // ------------------------------------------------------------------- intervals
 
 export const INTERVALS = [
-  { semitones: 1,  name: 'Minor 2nd',     common: false },
-  { semitones: 2,  name: 'Major 2nd',     common: false },
-  { semitones: 3,  name: 'Minor 3rd',     common: true  },
-  { semitones: 4,  name: 'Major 3rd',     common: true  },
-  { semitones: 5,  name: 'Perfect 4th',   common: true  },
-  { semitones: 6,  name: 'Tritone',       common: false },
-  { semitones: 7,  name: 'Perfect 5th',   common: true  },
-  { semitones: 8,  name: 'Minor 6th',     common: false },
-  { semitones: 9,  name: 'Major 6th',     common: false },
-  { semitones: 10, name: 'Minor 7th',     common: false },
-  { semitones: 11, name: 'Major 7th',     common: false },
-  { semitones: 12, name: 'Octave',        common: true  },
+  { semitones: 1, nameKey: 'int.1', common: false },
+  { semitones: 2, nameKey: 'int.2', common: false },
+  { semitones: 3, nameKey: 'int.3', common: true  },
+  { semitones: 4, nameKey: 'int.4', common: true  },
+  { semitones: 5, nameKey: 'int.5', common: true  },
+  { semitones: 6, nameKey: 'int.6', common: false },
+  { semitones: 7, nameKey: 'int.7', common: true  },
+  { semitones: 8, nameKey: 'int.8', common: false },
+  { semitones: 9, nameKey: 'int.9', common: false },
+  { semitones: 10, nameKey: 'int.10', common: false },
+  { semitones: 11, nameKey: 'int.11', common: false },
+  { semitones: 12, nameKey: 'int.12', common: true  },
 ];
 
 // ---------------------------------------------------------------------- tempo
@@ -83,12 +83,12 @@ export function tempoName(bpm) {
 // --------------------------------------------------------------------- chords
 
 export const CHORD_TYPES = [
-  { id: 'maj',  label: 'Major',             suffix: '',      intervals: [0, 4, 7] },
-  { id: 'min',  label: 'Minor',             suffix: 'm',     intervals: [0, 3, 7] },
-  { id: 'dom7', label: 'Dominant 7th',      suffix: '7',     intervals: [0, 4, 7, 10] },
-  { id: 'maj7', label: 'Major 7th',         suffix: 'maj7',  intervals: [0, 4, 7, 11] },
-  { id: 'min7', label: 'Minor 7th',         suffix: 'm7',    intervals: [0, 3, 7, 10] },
-  { id: 'sus4', label: 'Suspended 4th',     suffix: 'sus4',  intervals: [0, 5, 7] },
+  { id: 'maj', labelKey: 'type.maj', suffix: '',      intervals: [0, 4, 7] },
+  { id: 'min', labelKey: 'type.min', suffix: 'm',     intervals: [0, 3, 7] },
+  { id: 'dom7', labelKey: 'type.dom7', suffix: '7',     intervals: [0, 4, 7, 10] },
+  { id: 'maj7', labelKey: 'type.maj7', suffix: 'maj7',  intervals: [0, 4, 7, 11] },
+  { id: 'min7', labelKey: 'type.min7', suffix: 'm7',    intervals: [0, 3, 7, 10] },
+  { id: 'sus4', labelKey: 'type.sus4', suffix: 'sus4',  intervals: [0, 5, 7] },
 ];
 
 // Movable shapes, written as frets relative to the barre. null means the string is not played.

@@ -6,6 +6,7 @@
 // the lag search is bounded to a musical range and the result is median-smoothed before it
 // reaches the needle.
 
+import { t as tr } from './i18n.js';
 import { describePitch, noteLabel, TUNINGS, midiToFreq } from './theory.js';
 
 const BUF = 2048;
@@ -92,12 +93,18 @@ export function initTuner(root, getA4, setA4) {
   const settled = new Set();
   let quietFrames = 0;
 
-  TUNINGS.forEach((t) => {
-    const opt = document.createElement('option');
-    opt.value = t.id;
-    opt.textContent = t.label;
-    select.appendChild(opt);
-  });
+  function fillTunings() {
+    const keep = select.value;
+    select.innerHTML = '';
+    TUNINGS.forEach((one) => {
+      const opt = document.createElement('option');
+      opt.value = one.id;
+      opt.textContent = tr(one.labelKey);
+      select.appendChild(opt);
+    });
+    if (keep) select.value = keep;
+  }
+  fillTunings();
 
   function tuning() {
     return TUNINGS.find((t) => t.id === select.value) || TUNINGS[0];
@@ -109,7 +116,7 @@ export function initTuner(root, getA4, setA4) {
     if (!t.strings) {
       const li = document.createElement('li');
       li.className = 'hint';
-      li.textContent = 'Chromatic: it names whatever note it hears.';
+      li.textContent = tr('tuner.chromatic');
       stringList.appendChild(li);
       return;
     }
@@ -138,7 +145,7 @@ export function initTuner(root, getA4, setA4) {
     freqEl.textContent = 'no signal';
     needle.style.left = '50%';
     meter.dataset.state = '';
-    meter.setAttribute('aria-label', 'Tuning meter. No note detected.');
+    meter.setAttribute('aria-label', tr('tuner.meter.none'));
     verdict.textContent = message;
     [...stringList.children].forEach((c) => { c.dataset.active = 'false'; });
   }
@@ -174,12 +181,11 @@ export function initTuner(root, getA4, setA4) {
     meter.dataset.state = state;
     meter.dataset.live = 'true';
 
-    const direction = cents > 0 ? 'sharp' : 'flat';
     const text = state === 'good'
-      ? `${label} is in tune.`
-      : `${label} is ${abs} cents ${direction}. ${cents > 0 ? 'Loosen' : 'Tighten'} it.`;
+      ? tr('tuner.intune', { note: label })
+      : tr(cents > 0 ? 'tuner.sharp' : 'tuner.flat', { note: label, cents: abs });
     verdict.textContent = text;
-    meter.setAttribute('aria-label', `Tuning meter. ${text}`);
+    meter.setAttribute('aria-label', `${tr('tuner.meter')} ${text}`);
 
     markStrings(targetMidi, state === 'good');
   }
@@ -198,7 +204,7 @@ export function initTuner(root, getA4, setA4) {
       if (quietFrames > 25) {
         history.length = 0;
         meter.dataset.live = 'false';
-        clearReading('Play one string and let it ring.');
+        clearReading(tr('tuner.ring'));
       }
     }
     raf = requestAnimationFrame(loop);
@@ -207,7 +213,7 @@ export function initTuner(root, getA4, setA4) {
   async function start() {
     errorEl.hidden = true;
     toggle.disabled = true;
-    toggle.textContent = 'Starting';
+    toggle.textContent = tr('tuner.listen');
     try {
       stream = await navigator.mediaDevices.getUserMedia({
         audio: {
@@ -218,11 +224,9 @@ export function initTuner(root, getA4, setA4) {
       });
     } catch (err) {
       toggle.disabled = false;
-      toggle.textContent = 'Listen';
+      toggle.textContent = tr('tuner.listen');
       errorEl.hidden = false;
-      errorEl.textContent = err && err.name === 'NotAllowedError'
-        ? 'The microphone was blocked. Allow it for this page in your browser settings, then press Listen again.'
-        : 'No microphone was available. Check that one is connected and not in use by another app, then press Listen again.';
+      errorEl.textContent = tr(err && err.name === 'NotAllowedError' ? 'tuner.blocked' : 'tuner.nomic');
       return;
     }
 
@@ -238,9 +242,9 @@ export function initTuner(root, getA4, setA4) {
     history.length = 0;
     quietFrames = 0;
     toggle.disabled = false;
-    toggle.textContent = 'Stop';
+    toggle.textContent = tr('tuner.stop');
     toggle.dataset.on = 'true';
-    clearReading('Listening. Play one string and let it ring.');
+    clearReading(tr('tuner.listening'));
     loop();
   }
 
@@ -250,13 +254,16 @@ export function initTuner(root, getA4, setA4) {
     if (ctx) ctx.close();
     stream = null; ctx = null; analyser = null;
     meter.dataset.live = 'false';
-    toggle.textContent = 'Listen';
+    toggle.textContent = tr('tuner.listen');
     toggle.dataset.on = 'false';
-    clearReading('Stopped. The microphone is off.');
+    clearReading(tr('tuner.stopped'));
   }
 
   toggle.addEventListener('click', () => (stream ? stop() : start()));
   select.addEventListener('change', () => { settled.clear(); drawStrings(); });
+
+  // Called when the language changes so the option list and the idle text follow.
+  function retranslate() { fillTunings(); drawStrings(); clearReading(tr('tuner.press')); }
 
   function paintA4() { a4Value.textContent = `${getA4()} Hz`; }
   $('#a4-up').addEventListener('click', () => { setA4(getA4() + 1); paintA4(); });
@@ -265,5 +272,5 @@ export function initTuner(root, getA4, setA4) {
   drawStrings();
   paintA4();
 
-  return { stop: () => { if (stream) stop(); }, paintA4 };
+  return { stop: () => { if (stream) stop(); }, paintA4, retranslate };
 }

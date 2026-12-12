@@ -7,6 +7,7 @@
 // is technical exercises, which are not compositions, and tunes whose copyright has expired.
 // Anything else, you paste in yourself and it stays in your browser.
 
+import { t as tr } from './i18n.js';
 import { ensureAudio, audioCtx, createBus, killBus, blip } from './audio.js';
 import { midiToFreq } from './theory.js';
 
@@ -15,10 +16,10 @@ const STRING_LABELS = ['E', 'A', 'D', 'G', 'B', 'e'];
 
 // Twenty five items in one flat list is a scroll, not a choice. The native picker stays,
 // because on a phone the system one beats anything we could draw, but it gets groups.
-export const GROUP_LABELS = {
-  drill: 'Drills',
-  ours: 'Written for this app',
-  classical: 'Out of copyright',
+export const GROUP_KEYS = {
+  drill: 'riff.group.drill',
+  ours: 'riff.group.ours',
+  classical: 'riff.group.classical',
 };
 
 const n = (s, f, d = 0.5) => ({ s, f, d });
@@ -386,7 +387,7 @@ export function parseTab(text) {
     .filter((l) => (l.match(/-/g) || []).length >= 3);
 
   if (lines.length < 6) {
-    throw new Error('That needs six lines of tab, one per string, each with dashes between the notes.');
+    throw new Error(tr('riff.err.sixlines'));
   }
   const six = lines.slice(0, 6);
 
@@ -430,8 +431,8 @@ export function parseTab(text) {
     });
   }
 
-  if (!notes.length) throw new Error('No fret numbers were found in that tab.');
-  if (notes.length > 256) throw new Error('That is longer than 256 notes. Paste a section of it instead.');
+  if (!notes.length) throw new Error(tr('riff.err.nofrets'));
+  if (notes.length > 256) throw new Error(tr('riff.err.toolong'));
   return { notes, topIsHigh };
 }
 
@@ -472,16 +473,16 @@ export function initRiffs(root, getA4) {
 
   function fillSelect() {
     select.innerHTML = '';
-    Object.entries(GROUP_LABELS).forEach(([key, label]) => {
+    Object.entries(GROUP_KEYS).forEach(([key, labelKey]) => {
       const inGroup = RIFFS.filter((r) => r.group === key);
       if (!inGroup.length) return;
       const g = document.createElement('optgroup');
-      g.label = label;
+      g.label = tr(labelKey);
       inGroup.forEach((r) => {
         const o = document.createElement('option');
         o.value = r.id;
         const b = bars(r);
-        o.textContent = `${r.name}  \u00B7  ${b} ${b === 1 ? "bar" : "bars"}`;
+        o.textContent = `${r.name}  \u00B7  ${b === 1 ? tr('riff.bar1') : tr('riff.bars', { count: b })}`;
         g.appendChild(o);
       });
       select.appendChild(g);
@@ -490,7 +491,7 @@ export function initRiffs(root, getA4) {
     const loose = RIFFS.filter((r) => !r.group);
     if (loose.length) {
       const g = document.createElement('optgroup');
-      g.label = 'Yours';
+      g.label = tr('riff.group.yours');
       loose.forEach((r) => {
         const o = document.createElement('option');
         o.value = r.id; o.textContent = r.name;
@@ -636,11 +637,10 @@ export function initRiffs(root, getA4) {
     startTime = c.currentTime + 0.12;
     let end = scheduleRun(startTime);
 
-    playBtn.textContent = 'Stop';
+    playBtn.textContent = tr('riff.stop');
     playBtn.dataset.on = 'true';
-    status.textContent = clickBox.checked
-      ? `Counting in one bar, then ${current.name} at ${bpmSlider.value} BPM.`
-      : `Playing ${current.name} at ${bpmSlider.value} BPM.`;
+    status.textContent = tr(clickBox.checked ? 'riff.countin' : 'riff.playing',
+      { name: current.name, bpm: bpmSlider.value });
     raf = requestAnimationFrame(paint);
 
     timer = setInterval(() => {
@@ -649,7 +649,7 @@ export function initRiffs(root, getA4) {
         if (loopBox.checked) {
           end = scheduleRun(end);
         } else if (audioCtx().currentTime > end) {
-          stop('Finished.');
+          stop(tr('riff.finished'));
         }
       }
     }, 120);
@@ -663,9 +663,9 @@ export function initRiffs(root, getA4) {
     bus = null;
     marks.length = 0;
     grid.querySelectorAll('.tab-col[data-col]').forEach((el) => { el.dataset.now = 'false'; });
-    playBtn.textContent = 'Play';
+    playBtn.textContent = tr('riff.play');
     playBtn.dataset.on = 'false';
-    status.textContent = message || 'Stopped.';
+    status.textContent = message || tr('riff.stopped');
   }
 
   select.addEventListener('change', () => {
@@ -705,7 +705,7 @@ export function initRiffs(root, getA4) {
     if (playing) stop();
     current = {
       id: 'own',
-      name: 'Your tab',
+      name: tr('riff.yourtab'),
       about: `Loaded from what you pasted: ${parsed.notes.length} notes, one beat each, read with the ${parsed.topIsHigh ? 'high' : 'low'} E on top.`,
       beatsPerBar: 4,
       notes: parsed.notes,
@@ -716,9 +716,18 @@ export function initRiffs(root, getA4) {
     select.value = 'own';
     render();
     frame.scrollTo({ left: 0 });
-    status.textContent = 'Your tab is loaded. Press Play.';
+    status.textContent = tr('riff.loaded');
   });
 
   render();
-  return { stop: () => { if (playing) stop(); } };
+
+  function retranslate() {
+    const keep = select.value;
+    fillSelect();
+    select.value = keep;
+    playBtn.textContent = tr(playing ? 'riff.stop' : 'riff.play');
+    if (!playing) status.textContent = tr('riff.pick');
+  }
+
+  return { stop: () => { if (playing) stop(); }, retranslate };
 }

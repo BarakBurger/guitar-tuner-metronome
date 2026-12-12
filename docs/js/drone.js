@@ -1,6 +1,7 @@
 // A sustained reference pitch. Two detuned oscillators so it sounds like an instrument
 // rather than a test tone, which makes beating against your own string easier to hear.
 
+import { t as tr } from './i18n.js';
 import { ensureAudio, audioCtx, masterOut } from './audio.js';
 import { NOTES, midiToFreq } from './theory.js';
 
@@ -41,8 +42,8 @@ export function initDrone(root, getA4) {
 
   function announce() {
     status.textContent = nodes
-      ? `Playing ${label()} at ${midiToFreq(midi(), getA4()).toFixed(1)} hertz.`
-      : 'Silent.';
+      ? tr('drone.playing', { note: label(), hz: midiToFreq(midi(), getA4()).toFixed(1) })
+      : tr('drone.silent');
   }
 
   function retune() {
@@ -70,7 +71,7 @@ export function initDrone(root, getA4) {
     });
 
     nodes = { gain, oscs };
-    toggle.textContent = 'Stop';
+    toggle.textContent = tr('drone.stop');
     toggle.dataset.on = 'true';
     announce();
   }
@@ -83,7 +84,7 @@ export function initDrone(root, getA4) {
     nodes.gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.12);
     nodes.oscs.forEach((o) => o.stop(c.currentTime + 0.2));
     nodes = null;
-    toggle.textContent = 'Play';
+    toggle.textContent = tr('drone.play');
     toggle.dataset.on = 'false';
     announce();
   }
@@ -96,5 +97,10 @@ export function initDrone(root, getA4) {
     nodes.gain.gain.setTargetAtTime(Number(vol.value) / 100 * 0.3 + 0.0001, audioCtx().currentTime, 0.02);
   });
 
-  return { stop };
+  function retranslate() {
+    toggle.textContent = tr(nodes ? 'drone.stop' : 'drone.play');
+    announce();
+  }
+
+  return { stop, retranslate };
 }

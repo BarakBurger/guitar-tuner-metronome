@@ -149,6 +149,10 @@ langSelect.addEventListener('change', () => {
   save({ lang: langSelect.value });
   translateDom();
   buildNav();
+  // Each tool redraws the strings it builds itself: option lists, status lines, buttons.
+  Object.values(tools).forEach((one) => {
+    if (one && typeof one.retranslate === 'function') one.retranslate();
+  });
   show(location.hash.replace('#', '') || 'tuner', { focus: false });
 });
 

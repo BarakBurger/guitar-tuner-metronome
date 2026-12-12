@@ -1,5 +1,6 @@
 // Chord book. Draws a fretboard diagram in SVG and can play the shape.
 
+import { t as tr } from './i18n.js';
 import { ensureAudio, audioCtx, createBus, killBus, blip } from './audio.js';
 import { NOTES, CHORD_TYPES, chordShape, shapeNotes, chordTones, noteName, midiToFreq } from './theory.js';
 
@@ -115,7 +116,7 @@ export function initChords(root, getA4) {
   });
   CHORD_TYPES.forEach((t) => {
     const o = document.createElement('option');
-    o.value = t.id; o.textContent = t.label;
+    o.value = t.id; o.textContent = tr(t.labelKey);
     typeSel.appendChild(o);
   });
 
@@ -131,10 +132,10 @@ export function initChords(root, getA4) {
     stage.innerHTML = '';
     const svg = chordDiagram(shape);
     const fingering = shape.frets.map((f) => (f === null ? 'x' : f)).join(' ');
-    svg.setAttribute('aria-label', `${noteName(pc, useFlats)}${type.suffix} fingering, lowest string first: ${fingering}`);
+    svg.setAttribute('aria-label', tr('chord.diagram', { name: noteName(pc, useFlats) + type.suffix, frets: fingering }));
     stage.appendChild(svg);
 
-    nameEl.textContent = `${noteName(pc, useFlats)} ${type.label.toLowerCase()}`;
+    nameEl.textContent = `${noteName(pc, useFlats)} ${tr(type.labelKey).toLowerCase()}`;
     notesEl.textContent = chordTones(pc, type.id, useFlats).join('  ');
   }
 
@@ -161,7 +162,7 @@ export function initChords(root, getA4) {
     const hit = parseChordName(text);
     if (!hit) {
       searchNote.hidden = false;
-      searchNote.textContent = `No chord called "${text}". Try a root and a type, like Cmaj7, F#m or Bb7.`;
+      searchNote.textContent = tr('chord.notfound', { text });
       return;
     }
     searchNote.hidden = true;
@@ -173,5 +174,17 @@ export function initChords(root, getA4) {
 
   render();
 
-  return { stop: () => { killBus(bus); bus = null; } };
+  function retranslate() {
+    const keepRoot = rootSel.value, keepType = typeSel.value;
+    typeSel.innerHTML = '';
+    CHORD_TYPES.forEach((ty) => {
+      const o = document.createElement('option');
+      o.value = ty.id; o.textContent = tr(ty.labelKey);
+      typeSel.appendChild(o);
+    });
+    rootSel.value = keepRoot; typeSel.value = keepType;
+    render();
+  }
+
+  return { stop: () => { killBus(bus); bus = null; }, retranslate };
 }

@@ -1,5 +1,6 @@
 // Interval trainer. Plays two notes and asks for the distance between them.
 
+import { t as tr } from './i18n.js';
 import { ensureAudio, audioCtx, createBus, killBus, blip } from './audio.js';
 import { INTERVALS, midiToFreq } from './theory.js';
 
@@ -30,7 +31,7 @@ export function initEar(root, getA4) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'answer-btn';
-      btn.textContent = interval.name;
+      btn.textContent = tr(interval.nameKey);
       btn.disabled = true;
       btn.addEventListener('click', () => answer(interval, btn));
       answers.appendChild(btn);
@@ -69,7 +70,7 @@ export function initEar(root, getA4) {
     asked++;
     setAnswersEnabled(true);
     replayBtn.disabled = false;
-    feedback.textContent = descending ? 'Playing downwards. Which interval?' : 'Playing upwards. Which interval?';
+    feedback.textContent = tr(descending ? 'ear.playdown' : 'ear.playup');
     play();
   }
 
@@ -83,16 +84,16 @@ export function initEar(root, getA4) {
     btn.dataset.mark = correct ? 'right' : 'wrong';
 
     if (!correct) {
-      const trueName = INTERVALS.find((i) => i.semitones === current.semitones).name;
+      const trueName = tr(INTERVALS.find((i) => i.semitones === current.semitones).nameKey);
       [...answers.children].forEach((b) => {
         if (b.textContent === trueName) b.dataset.mark = 'right';
       });
       const article = /^[AEIOU]/i.test(trueName) ? 'an' : 'a';
-      feedback.textContent = `No, that was ${article} ${trueName}. Press New interval to go again.`;
+      feedback.textContent = tr('ear.wrong', { article, name: trueName });
     } else {
-      feedback.textContent = 'Right. Press New interval to go again.';
+      feedback.textContent = tr('ear.right');
     }
-    scoreEl.textContent = `${right} right out of ${asked}`;
+    scoreEl.textContent = tr('ear.score', { right, asked });
   }
 
   playBtn.addEventListener('click', next);
@@ -101,9 +102,17 @@ export function initEar(root, getA4) {
     drawAnswers();
     current = null;
     replayBtn.disabled = true;
-    feedback.textContent = 'Press New interval to start.';
+    feedback.textContent = tr('ear.start');
   });
 
   drawAnswers();
-  return { stop: () => { killBus(bus); bus = null; } };
+  function retranslate() {
+    drawAnswers();
+    scoreEl.textContent = tr('ear.score', { right, asked });
+    feedback.textContent = tr('ear.start');
+    current = null;
+    replayBtn.disabled = true;
+  }
+
+  return { stop: () => { killBus(bus); bus = null; }, retranslate };
 }
