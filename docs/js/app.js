@@ -163,9 +163,10 @@ const PROMPTS = [
   'At an easel in an art class, paint on my hands, caught between brushstrokes.',
 ];
 
-// The link to cmein.com appears in the browser and never inside the iOS or Android build.
-// Barak's call, and a sound one: a free utility whose most prominent outbound link is a
-// commercial site is what store review treats as an advert wrapped in an app.
+// The whole CMeIn strip, prompt and link, appears in the browser and never inside the iOS or
+// Android build. Barak's call, and a sound one: in an app it is an advert, and a free utility
+// whose most prominent outbound link is a commercial site is exactly what store review treats
+// as one. On the web nobody is reviewing it and it belongs there.
 //
 // This asks "is this a real web address?" rather than "is this the app?". Asking the second
 // question means trusting a signal from the native bridge, and when that signal is missing the
@@ -185,18 +186,16 @@ function isPublicWeb() {
   }
 }
 
-if (isPublicWeb()) document.getElementById('promo-link').hidden = false;
+const promo = document.getElementById('promo');
 
-const promptEl = document.getElementById('promo-prompt');
-let promptIndex = Math.floor(Math.random() * PROMPTS.length);
-
-function paintPrompt() {
-  promptEl.textContent = PROMPTS[promptIndex % PROMPTS.length];
-}
-
-document.getElementById('promo-next').addEventListener('click', () => {
-  promptIndex++;
+if (isPublicWeb()) {
+  promo.hidden = false;
+  const promptEl = document.getElementById('promo-prompt');
+  let promptIndex = Math.floor(Math.random() * PROMPTS.length);
+  const paintPrompt = () => { promptEl.textContent = PROMPTS[promptIndex % PROMPTS.length]; };
+  document.getElementById('promo-next').addEventListener('click', () => {
+    promptIndex++;
+    paintPrompt();
+  });
   paintPrompt();
-});
-
-paintPrompt();
+}
