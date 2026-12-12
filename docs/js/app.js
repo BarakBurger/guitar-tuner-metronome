@@ -220,10 +220,13 @@ const STORE_LIVE = { ios: false, android: false };
 // inside the app either way (isPublicWeb gates this, exactly like the CMeIn strip), but on the
 // website the sentence would need a line about the visit count, and GA4 cookies bring a consent
 // banner with them in the EU. One word and this becomes true, plus the wording in privacy.html.
-const ANALYTICS = { enabled: false, id: 'G-RMYCTZSXJY' };
+const ANALYTICS = { enabled: true, id: 'G-RMYCTZSXJY' };
 
 function startAnalytics() {
   if (!ANALYTICS.enabled || !isPublicWeb()) return;
+  // The About box says the app has no tracking. That stays true because of the gate above, and
+  // this line is what makes the website's own sentence true, so the two move together.
+  document.getElementById('about-webcount').hidden = false;
   const s = document.createElement('script');
   s.async = true;
   s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ANALYTICS.id;
@@ -231,7 +234,7 @@ function startAnalytics() {
   window.dataLayer = window.dataLayer || [];
   function gtag() { window.dataLayer.push(arguments); }
   gtag('js', new Date());
-  gtag('config', ANALYTICS.id, { anonymize_ip: true });
+  gtag('config', ANALYTICS.id);
 }
 
 startAnalytics();
