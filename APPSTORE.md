@@ -36,11 +36,29 @@ It writes, in one run:
 Rerun it with `/usr/bin/python3 tools/make_icon.py`. Note the path: PIL is on the system
 python here, not on the Homebrew one.
 
-## What needs Barak
+## Done on 12 December 2026
 
-1. **An app record in App Store Connect** for `com.cmein.music`: name, primary language,
-   category (Music), price Free. The bundle ID has to be registered on the developer account
-   first. As with Play, this cannot be done from a script.
+- **App ID registered** in Certificates, Identifiers & Profiles: *Guitar Tuner and Metronome*,
+  explicit, `com.cmein.music`, team prefix WMZ3SZXUQ6. It had to be registered there before
+  App Store Connect would offer it in the Bundle ID list.
+- **App record created**: app id **6846354186**, iOS, English (U.S.), SKU
+  `guitar-tuner-metronome`, full team access, status *1.0 Prepare for Submission*.
+- **The name is different on the two stores.** Play has *Guitar Tuner & Metronome*. Apple
+  refused it: App Store names are unique across the entire store, unlike Play, and that one is
+  taken. Apple has **Guitar Tuner & Metronome Kit**, which is the same name plus one word.
+
+### iPad and Mac
+
+Both are reachable without another build, which is why only iOS is ticked on the record:
+
+- **iPad** comes free. The Capacitor target is universal, so the iOS build runs on iPad.
+- **Mac** is a switch, not a build: an iOS app runs on Apple Silicon Macs through *Designed for
+  iPad*, turned on in Pricing and Availability once there is a build to attach it to. Worth
+  doing, because a tuner on a laptop with a microphone is a real use.
+- **tvOS and watchOS** would each need their own native target. Capacitor has neither, and a
+  tuner on a television is not a thing anybody wants.
+
+## What needs Barak
 2. **Signing.** A distribution certificate and an App Store provisioning profile, or Xcode's
    automatic signing with the team selected once.
 3. **Which API key to use.** There are two on disk and I have not opened either. Uploading needs
