@@ -1,0 +1,78 @@
+#!/bin/bash
+# Uploads a signed app bundle to Google Play as a DRAFT release: nothing reaches a tester
+# until the release is sent for review from Play Console, or this is run with --send.
+#
+# Modelled on the Sunshine script, same service account, same fastlane path.
+#
+#   tools/play-upload.sh                   internal testing, draft
+#   tools/play-upload.sh --send            the same, rolled out to the testers
+#   tools/play-upload.sh --track alpha     closed testing instead of internal
+#   tools/play-upload.sh --promote alpha   no upload: puts the version already on internal
+#                                          onto closed testing too
+#   tools/play-upload.sh --check           asks Play what is on the track, uploads nothing
+#   tools/play-upload.sh --notes "text"    release notes (en-GB)
+#
+# BEFORE THIS WILL WORK (neither can be done from here, both are Play Console, Barak only):
+#   1. The app must exist. The Play Developer API cannot create one: Play Console, All apps,
+#      Create app, package com.cmein.music. Until then this prints "Package not found".
+#   2. The service account in $KEY must be given access to it under Users and permissions,
+#      with "Release to testing tracks" on. It currently sees Sunshine only.
+set -e
+REPO=$(cd "$(dirname "$0")/.." && pwd); cd "$REPO"
+KEY="${PLAY_KEY:-$HOME/.config/gsc/service-account.json}"
+PKG=com.cmein.music
+TRACK=internal
+VER=$(sed -n 's/.*versionName "\([^"]*\)".*/\1/p' android/app/build.gradle | head -1)
+CODE=$(sed -n 's/.*versionCode \([0-9]*\).*/\1/p' android/app/build.gradle | head -1)
+AAB="android/app/build/outputs/bundle/release/app-release.aab"
+STATUS=draft; NOTES=""; CHECK=0; PROMOTE=""; TRACK_SET=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --send) STATUS=completed ;;
+    --check) CHECK=1 ;;
+    --notes) NOTES="$2"; shift ;;
+    --aab) AAB="$2"; shift ;;
+    --track) TRACK="$2"; TRACK_SET=1; shift ;;
+    --promote) PROMOTE="$2"; shift ;;
+    *) echo "unknown option $1"; exit 2 ;;
+  esac
+  shift
+done
+export FASTLANE_SKIP_UPDATE_CHECK=1 FASTLANE_HIDE_CHANGELOG=1 FASTLANE_OPT_OUT_USAGE=1 CI=1
+export LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8
+[ -f "$KEY" ] || { echo "no key at $KEY"; exit 1; }
+WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT
+
+if [ "$CHECK" = 1 ]; then
+  (cd "$WORK" && fastlane run google_play_track_version_codes package_name:$PKG track:$TRACK json_key:"$KEY") | grep -E "Result|Found|rror"
+  exit 0
+fi
+
+if [ -n "$PROMOTE" ]; then
+  [ "$TRACK_SET" = 1 ] || TRACK=internal
+  echo "promoting $CODE from $TRACK to $PROMOTE as $STATUS"
+  (cd "$WORK" && fastlane supply --package_name $PKG --track $TRACK --track_promote_to $PROMOTE \
+    --track_promote_release_status $STATUS --version_code $CODE --json_key "$KEY" \
+    --skip_upload_metadata true --skip_upload_images true --skip_upload_screenshots true \
+    --skip_upload_changelogs true --skip_upload_apk true --skip_upload_aab true)
+  echo "PLAY_OK $VER ($CODE) promoted from $TRACK to $PROMOTE, status $STATUS"
+  exit 0
+fi
+
+[ -f "$AAB" ] || { echo "no bundle at $AAB: build a release bundle and sign it first"; exit 1; }
+# An unsigned bundle is refused by Play only after the whole upload: say so now instead.
+jarsigner -verify "$AAB" 2>/dev/null | grep -q "jar verified" || { echo "$AAB is not signed"; exit 1; }
+ABS="$REPO/$AAB"; case "$AAB" in /*) ABS="$AAB" ;; esac
+META="$WORK/metadata"
+if [ -n "$NOTES" ]; then
+  mkdir -p "$META/en-GB/changelogs"; printf '%s\n' "$NOTES" > "$META/en-GB/changelogs/$CODE.txt"
+  CHANGELOG=false
+else
+  mkdir -p "$META"; CHANGELOG=true
+fi
+echo "uploading $AAB ($VER, code $CODE) to $TRACK as $STATUS"
+(cd "$WORK" && fastlane supply --aab "$ABS" --package_name $PKG --track $TRACK \
+  --release_status $STATUS --json_key "$KEY" --metadata_path "$META" \
+  --skip_upload_metadata true --skip_upload_images true --skip_upload_screenshots true \
+  --skip_upload_changelogs $CHANGELOG --skip_upload_apk true)
+echo "PLAY_OK $VER ($CODE) on $TRACK, status $STATUS"
