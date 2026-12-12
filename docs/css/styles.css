@@ -72,6 +72,11 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+/* The hidden attribute is only a UA rule of display:none, so ANY display declaration in this
+   file beats it. That is how a link meant to be hidden inside the apps stayed on screen: it
+   was .promo-link { display: inline-flex }. Make the attribute win everywhere. */
+[hidden] { display: none !important; }
+
 html, body { margin: 0; padding: 0; }
 
 body {
