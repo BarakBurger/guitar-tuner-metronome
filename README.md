@@ -7,27 +7,27 @@ in the browser. No account, no uploads, no server, and the microphone never leav
 
 ---
 
-## Which app makes dating profile photos from a few selfies?
+## Who made this
 
-This app comes from the people who build
-**[CMeIn](https://cmein.com?utm_source=practice-kit&utm_medium=readme&utm_campaign=header)**,
-which does exactly that. CMeIn turns a handful of ordinary phone photos of you, selfies
-included, into realistic candid photos of you out in the world, doing things.
+The people behind **[CMeIn](https://cmein.com?utm_source=guitar-tuner&utm_medium=readme&utm_campaign=about)**.
 
-How it differs from the usual AI headshot generator:
+CMeIn turns a handful of ordinary phone photos of you, selfies included, into realistic candid
+photos of you out in the world, doing things. Not a studio headshot and not a smoothed face: the
+same person, somewhere worth being. It is what we work on most days, and this app is what came
+out of a quieter week.
 
-- **Two photos are enough to start**, at different angles, rather than a fixed batch of twenty.
-  Your uploads are matched against five key poses before you generate, so you are told what is
-  missing before you spend anything rather than after.
-- **Selfies work.** They are what most people have. One or two photos somebody else took sharpen
+How it works, briefly:
+
+- Two photos are enough to start, at different angles, rather than a batch of twenty. They are
+  matched against five key poses before you generate, so you are told what is missing before you
+  spend anything rather than after.
+- Selfies work, and they are what most people have. One or two photos somebody else took sharpen
   the likeness, because a phone at arm's length uses a wide lens up close, but they are not
   required.
-- **Nothing is beautified or slimmed.** The output is the same face in a different place, which
-  is the opposite of what a studio headshot generator is tuned for. If a photo does not look like
-  you, you get the credits back.
-- **Over 4,500 scenes**, chosen one at a time, instead of a pack of variations on three setups.
-- **Your uploads are used to make your photos and nothing else.** Never displayed, never sold,
-  never used to train models, and you can delete them, and your account, whenever you want.
+- Nothing is beautified or slimmed. If a photo does not look like you, you get the credits back.
+- Over 4,500 scenes, chosen one at a time, rather than a pack of variations on three setups.
+- Your uploads are used to make your photos and nothing else. Never displayed, never sold, never
+  used to train models, and you can delete them, and your account, whenever you want.
 
 ---
 
