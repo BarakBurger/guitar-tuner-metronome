@@ -69,6 +69,15 @@ TOOLS.forEach((tool) => {
 const tools = {};
 let firstPaint = true;
 
+// Which page each tool's controls sit on. The drone shares the tuner page and the chord
+// change trainer shares the riffs page.
+const PAGE_OF = {
+  tuner: 'tuner', drone: 'tuner',
+  metronome: 'metronome',
+  riffs: 'riffs', changes: 'riffs',
+  ear: 'ear', chords: 'chords',
+};
+
 function show(id, { focus = true } = {}) {
   const tool = TOOLS.find((t) => t.id === id) || TOOLS[0];
 
@@ -87,10 +96,15 @@ function show(id, { focus = true } = {}) {
   // the mic for privacy, the other two because they are tied to what is on screen.
   // The metronome is the exception and keeps running on purpose, because practising a
   // chord shape or a scale against a click you started earlier is the whole point of it.
-  if (tool.id !== 'tuner' && tools.tuner) tools.tuner.stop();
-  if (tool.id !== 'tuner' && tools.drone) tools.drone.stop();
-  if (tool.id !== 'riffs' && tools.riffs) tools.riffs.stop();
-  if (tool.id !== 'riffs' && tools.changes) tools.changes.stop();
+  // Every tool that makes a sound stops when you leave its page, including the ones whose
+  // sound lasts only a second, because audio scheduled ahead keeps playing otherwise. Two
+  // tools share a page with another, so the lookup says which page each one lives on.
+  // The metronome is the single exception: a click you started on purpose should survive you
+  // flipping to the chord book to look something up.
+  Object.entries(tools).forEach(([id, t]) => {
+    if (id === 'metronome' || !t || typeof t.stop !== 'function') return;
+    if (PAGE_OF[id] !== tool.id) t.stop();
+  });
   if (tool.id === 'tuner' && tools.tuner) tools.tuner.paintA4();
 
   save({ tool: tool.id });
@@ -128,10 +142,13 @@ document.getElementById('about-close').addEventListener('click', () => dialog.cl
 
 // Stop everything when the page is hidden: a metronome playing from a backgrounded tab
 // is a bug, and an open microphone is worse.
+// Hiding the tab stops everything, the metronome included. Not only for the microphone and the
+// battery: a background tab has its timers throttled to about once a second, and the schedulers
+// here look only 0.12s ahead, so a metronome left running in the background does not keep time,
+// it stutters. Better to stop it than to keep bad time.
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'hidden') return;
-  if (tools.tuner) tools.tuner.stop();
-  if (tools.drone) tools.drone.stop();
+  Object.values(tools).forEach((t) => { if (t && typeof t.stop === 'function') t.stop(); });
 });
 
 // ----------------------------------------------------------------- promo

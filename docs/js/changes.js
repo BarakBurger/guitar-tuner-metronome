@@ -5,7 +5,7 @@
 // built around the one that has not happened yet: the next shape is on screen the whole time
 // and a countdown says how many beats are left to get there.
 
-import { ensureAudio, audioCtx, masterOut, blip } from './audio.js';
+import { ensureAudio, audioCtx, createBus, killBus, blip } from './audio.js';
 import { parseChordName, chordDiagram } from './chords.js';
 import { CHORD_TYPES, chordShape, shapeNotes, noteName, midiToFreq } from './theory.js';
 
@@ -35,6 +35,7 @@ export function initChanges(root, getA4) {
   const bpmSlider = $('#prog-bpm');
   const bpmValue = $('#prog-bpm-value');
   const strumBox = $('#prog-strum');
+  const clickBox = $('#prog-click');
   const playBtn = $('#prog-play');
   const errorEl = $('#prog-error');
   const nowName = $('#prog-now-name');
@@ -49,6 +50,7 @@ export function initChanges(root, getA4) {
   let timer = null;
   let raf = null;
   const marks = [];   // { index, beatInBar, time }
+  let bus = null;
 
   function shapeFor(chord) {
     return chordShape(chord.pc, chord.typeId);
@@ -109,7 +111,7 @@ export function initChanges(root, getA4) {
     env.gain.setValueAtTime(0.0001, time);
     env.gain.exponentialRampToValueAtTime(accent ? 0.34 : 0.18, time + 0.002);
     env.gain.exponentialRampToValueAtTime(0.0001, time + 0.04);
-    osc.connect(env).connect(masterOut());
+    osc.connect(env).connect(bus);
     osc.start(time);
     osc.stop(time + 0.06);
   }
@@ -122,7 +124,7 @@ export function initChanges(root, getA4) {
 
     chords.forEach((chord, index) => {
       for (let b = 0; b < beatsPerChord; b++) {
-        click(t + b * spb, b % 4 === 0);
+        if (clickBox.checked) click(t + b * spb, b % 4 === 0);
         marks.push({ index, beatsLeft: beatsPerChord - b, time: t + b * spb });
       }
       if (strumBox.checked) {
@@ -131,6 +133,7 @@ export function initChanges(root, getA4) {
             duration: Math.min(2.4, beatsPerChord * spb * 0.9),
             type: 'triangle',
             gain: 0.13,
+            destination: bus,
           });
         });
       }
@@ -160,6 +163,8 @@ export function initChanges(root, getA4) {
       return;
     }
     ensureAudio();
+    killBus(bus);
+    bus = createBus();
     playing = true;
     marks.length = 0;
     let end = scheduleRun(audioCtx().currentTime + 0.15);
@@ -176,6 +181,8 @@ export function initChanges(root, getA4) {
     playing = false;
     clearInterval(timer);
     cancelAnimationFrame(raf);
+    killBus(bus);
+    bus = null;
     marks.length = 0;
     playBtn.textContent = 'Play';
     playBtn.dataset.on = 'false';
@@ -187,7 +194,9 @@ export function initChanges(root, getA4) {
   input.addEventListener('change', () => { if (playing) stop(); read(); });
   input.addEventListener('blur', () => { if (!playing) read(); });
   barsSel.addEventListener('change', () => { if (playing) { stop(); start(); } });
-  strumBox.addEventListener('change', () => { if (playing) { stop(); start(); } });
+  [strumBox, clickBox].forEach((box) => {
+    box.addEventListener('change', () => { if (playing) { stop(); start(); } });
+  });
 
   function setBpm(v) {
     const next = Math.min(240, Math.max(30, v));

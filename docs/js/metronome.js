@@ -1,7 +1,7 @@
 // Metronome. The clicks are scheduled ahead of time on the audio clock, not fired from
 // setInterval, because setInterval drifts and a drifting metronome is worse than none.
 
-import { ensureAudio, audioCtx, masterOut } from './audio.js';
+import { ensureAudio, audioCtx, createBus, killBus } from './audio.js';
 import { tempoName } from './theory.js';
 
 const LOOKAHEAD_MS = 25;    // how often the scheduler wakes up
@@ -29,6 +29,7 @@ export function initMetronome(root) {
   let tick = 0;            // counts subdivisions within the bar
   let taps = [];
   const queue = [];        // {beat, time} waiting to be drawn
+  let bus = null;
 
   function setBpm(next) {
     bpm = Math.min(300, Math.max(30, Math.round(next)));
@@ -62,7 +63,7 @@ export function initMetronome(root) {
     env.gain.setValueAtTime(0.0001, time);
     env.gain.exponentialRampToValueAtTime(gain, time + 0.002);
     env.gain.exponentialRampToValueAtTime(0.0001, time + 0.045);
-    osc.connect(env).connect(masterOut());
+    osc.connect(env).connect(bus);
     osc.start(time);
     osc.stop(time + 0.06);
     if (onBeat) queue.push({ beat: beatNumber, time });
@@ -89,6 +90,8 @@ export function initMetronome(root) {
 
   function start() {
     ensureAudio();
+    killBus(bus);
+    bus = createBus();
     running = true;
     tick = 0;
     queue.length = 0;
@@ -103,6 +106,8 @@ export function initMetronome(root) {
     running = false;
     clearInterval(timer);
     cancelAnimationFrame(raf);
+    killBus(bus);
+    bus = null;
     queue.length = 0;
     [...dots.children].forEach((d) => { d.dataset.lit = 'false'; });
     toggle.textContent = 'Start';

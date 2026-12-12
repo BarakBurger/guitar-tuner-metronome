@@ -1,6 +1,6 @@
 // Chord book. Draws a fretboard diagram in SVG and can play the shape.
 
-import { ensureAudio, audioCtx, blip } from './audio.js';
+import { ensureAudio, audioCtx, createBus, killBus, blip } from './audio.js';
 import { NOTES, CHORD_TYPES, chordShape, shapeNotes, chordTones, noteName, midiToFreq } from './theory.js';
 
 const W = 190, H = 230;
@@ -120,6 +120,7 @@ export function initChords(root, getA4) {
   });
 
   let shape = null;
+  let bus = null;
   let useFlats = false;   // a player who types Bb should be shown B flat, not A sharp
 
   function render() {
@@ -140,10 +141,12 @@ export function initChords(root, getA4) {
   playBtn.addEventListener('click', () => {
     if (!shape) return;
     ensureAudio();
+    killBus(bus);
+    bus = createBus();
     const c = audioCtx();
     const t = c.currentTime + 0.06;
     shapeNotes(shape.frets).forEach((midi, i) => {
-      blip(midiToFreq(midi, getA4()), t + i * 0.055, { duration: 1.4, type: 'triangle', gain: 0.16 });
+      blip(midiToFreq(midi, getA4()), t + i * 0.055, { duration: 1.4, type: 'triangle', gain: 0.16, destination: bus });
     });
   });
 
@@ -170,5 +173,5 @@ export function initChords(root, getA4) {
 
   render();
 
-  return { stop: () => {} };
+  return { stop: () => { killBus(bus); bus = null; } };
 }

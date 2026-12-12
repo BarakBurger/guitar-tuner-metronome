@@ -7,7 +7,7 @@
 // is technical exercises, which are not compositions, and tunes whose copyright has expired.
 // Anything else, you paste in yourself and it stays in your browser.
 
-import { ensureAudio, audioCtx, masterOut, blip } from './audio.js';
+import { ensureAudio, audioCtx, createBus, killBus, blip } from './audio.js';
 import { midiToFreq } from './theory.js';
 
 const STANDARD = [40, 45, 50, 55, 59, 64];   // string 0 is the low E
@@ -23,7 +23,8 @@ function chromatic() {
 
 function pentatonic() {
   const box = [[0, 5], [0, 8], [1, 5], [1, 7], [2, 5], [2, 7], [3, 5], [3, 7], [4, 5], [4, 8], [5, 5], [5, 8]];
-  return [...box, ...[...box].reverse().slice(1)].map(([s, f]) => n(s, f));
+  // Up and all the way back down, so it comes to a whole number of bars.
+  return [...box, ...[...box].reverse()].map(([s, f]) => n(s, f));
 }
 
 function bluesE() {
@@ -69,87 +70,235 @@ export const RIFFS = [
   },
   {
     id: 'ode',
-    name: 'Ode to Joy (Beethoven, 1824)',
-    about: 'Out of copyright, and a good first melody: it stays on two strings and every note is a beat long.',
+    name: 'Ode to Joy, both halves (Beethoven, 1824)',
+    about: 'Both halves, which differ only at the end: the first lands on D, the second comes home to C. Out of copyright and a good first melody, because it stays on two strings and every note is a beat long.',
     beatsPerBar: 4,
     notes: [
       n(5, 0, 1), n(5, 0, 1), n(5, 1, 1), n(5, 3, 1),
       n(5, 3, 1), n(5, 1, 1), n(5, 0, 1), n(4, 3, 1),
       n(4, 1, 1), n(4, 1, 1), n(4, 3, 1), n(5, 0, 1),
       n(5, 0, 1), n(4, 3, 1), n(4, 3, 2),
+      n(5, 0, 1), n(5, 0, 1), n(5, 1, 1), n(5, 3, 1),
+      n(5, 3, 1), n(5, 1, 1), n(5, 0, 1), n(4, 3, 1),
+      n(4, 1, 1), n(4, 1, 1), n(4, 3, 1), n(5, 0, 1),
+      n(4, 3, 1), n(4, 1, 1), n(4, 1, 2),
     ],
   },
   // --- Written for this app, so there is nothing to license. Take them. ---
   {
     id: 'drone-e',
     name: 'Open E drone (original)',
-    about: 'The open low E is the pulse and everything answers it. Written for this app, so it is yours to keep. Two bars, eighth notes, all in E minor.',
+    about: 'The open low E is the pulse and everything answers it. Four bars of eighth notes in E minor, and the third and fourth climb before coming home. Written for this app, so it is yours to keep.',
     beatsPerBar: 4,
     notes: [
       n(0, 0), n(0, 3), n(0, 0), n(1, 0), n(0, 0), n(0, 3), n(0, 2), n(0, 0),
       n(0, 0), n(0, 3), n(0, 0), n(1, 2), n(1, 0), n(0, 3), n(0, 0), n(0, 0),
+      n(0, 0), n(0, 3), n(0, 0), n(1, 0), n(0, 0), n(1, 2), n(1, 0), n(0, 3),
+      n(0, 0), n(1, 5), n(1, 2), n(1, 0), n(0, 3), n(0, 2), n(0, 0), n(0, 0),
     ],
   },
   {
     id: 'am-roll',
     name: 'A minor roll (original)',
-    about: 'A fingerpicked roll through A minor, F, C and G, three beats to each. Written for this app. Play it with thumb on the bass note and the same two fingers on the rest.',
+    about: 'A fingerpicked roll through A minor, F, C and G, twice around, three beats to each chord. Written for this app. Thumb on the bass note, the same two fingers on the rest, and the second time ends a step higher.',
     beatsPerBar: 3,
     notes: [
       n(1, 0), n(3, 2), n(4, 1), n(5, 0), n(4, 1), n(3, 2),
       n(2, 3), n(3, 2), n(4, 1), n(5, 0), n(4, 1), n(3, 2),
       n(1, 3), n(3, 0), n(4, 1), n(5, 0), n(4, 1), n(3, 0),
       n(0, 3), n(3, 0), n(4, 0), n(5, 3), n(4, 0), n(3, 0),
+      n(1, 0), n(3, 2), n(4, 1), n(5, 0), n(4, 1), n(3, 2),
+      n(2, 3), n(3, 2), n(4, 1), n(5, 0), n(4, 1), n(3, 2),
+      n(1, 3), n(3, 0), n(4, 1), n(5, 0), n(4, 1), n(3, 0),
+      n(0, 3), n(3, 0), n(4, 0), n(5, 3), n(4, 0), n(5, 0),
     ],
   },
   {
     id: 'd-groove',
     name: 'D groove (original)',
-    about: 'A single note riff on the D string and the one above it, built on D, E, F, G and A. Written for this app. Keep the picking hand moving even on the held notes.',
+    about: 'A single note riff on the D string and the one above it, built on D, E, F, G and A. Four bars, and the third one reaches up before falling back. Written for this app. Keep the picking hand moving even on the held notes.',
     beatsPerBar: 4,
     notes: [
       n(2, 0), n(2, 0), n(3, 0), n(2, 2), n(2, 0), n(2, 3), n(2, 2), n(2, 0),
       n(2, 0), n(3, 2), n(3, 0), n(2, 3), n(2, 2), n(2, 0), n(2, 0), n(2, 0),
+      n(2, 0), n(2, 0), n(3, 0), n(2, 2), n(2, 0), n(2, 3), n(3, 0), n(3, 2),
+      n(3, 0), n(2, 3), n(2, 2), n(2, 0), n(2, 2), n(2, 0), n(2, 0), n(2, 0),
     ],
   },
   {
     id: 'furelise',
-    name: 'F\u00FCr Elise, opening (Beethoven, 1810)',
-    about: 'The whole opening sits on the top string, so the left hand only moves along one line. Out of copyright: Beethoven died in 1827. The arrangement is ours.',
+    name: 'F\u00FCr Elise, first section (Beethoven, 1810)',
+    about: 'The whole first section, not just the famous nine notes, with the left hand bass folded into the same line. Mostly on the top string. Beethoven died in 1827, so there is nothing to license, and the arrangement is ours.',
     beatsPerBar: 3,
     notes: [
       n(5, 12), n(5, 11), n(5, 12), n(5, 11), n(5, 12), n(5, 7),
-      n(5, 10), n(5, 8), n(5, 5, 1.5),
+      n(5, 10), n(5, 8), n(5, 5, 1), n(4, 1), n(5, 0), n(5, 5),
+      n(5, 7, 1.5), n(5, 0), n(5, 4), n(5, 7),
+      n(5, 8, 1.5), n(5, 0),
+      n(5, 12), n(5, 11), n(5, 12), n(5, 11), n(5, 12), n(5, 7),
+      n(5, 10), n(5, 8), n(5, 5, 1), n(4, 1), n(5, 0), n(5, 5),
+      n(5, 7, 1.5), n(5, 0), n(5, 8), n(5, 7),
+      n(5, 5, 3),
     ],
   },
   {
     id: 'minuet',
-    name: 'Minuet in G, opening (Petzold, 1725)',
-    about: 'The one from Bach\u2019s notebook that Bach did not write. Petzold died in 1733, so it is long out of copyright. Three beats to the bar, and the first note of each bar is the one to land on.',
+    name: 'Minuet in G, first phrase (Petzold, 1725)',
+    about: 'The full eight bar phrase, from Bach\u2019s notebook, written by Petzold, who died in 1733. Long out of copyright. Three beats to the bar, and the first note of each bar is the one to land on. It climbs to the 15th fret, so it is also a reason to look further up the neck.',
     beatsPerBar: 3,
     notes: [
       n(5, 10, 1), n(5, 3, 0.5), n(5, 5, 0.5), n(5, 7, 0.5), n(5, 8, 0.5),
       n(5, 10, 1), n(5, 3, 1), n(5, 3, 1),
-      n(5, 12, 1), n(5, 5, 0.5), n(5, 7, 0.5), n(5, 8, 0.5), n(5, 10, 0.5),
-      n(5, 12, 1), n(5, 3, 1), n(5, 3, 1),
+      n(5, 12, 1), n(5, 8, 0.5), n(5, 10, 0.5), n(5, 12, 0.5), n(5, 14, 0.5),
+      n(5, 15, 1), n(5, 3, 1), n(5, 3, 1),
+      n(5, 8, 1), n(5, 10, 0.5), n(5, 8, 0.5), n(5, 7, 0.5), n(5, 5, 0.5),
+      n(5, 7, 1), n(5, 8, 0.5), n(5, 7, 0.5), n(5, 5, 0.5), n(5, 3, 0.5),
+      n(5, 2, 1), n(5, 3, 0.5), n(5, 5, 0.5), n(5, 10, 1),
+      n(5, 3, 3),
     ],
   },
   {
     id: 'canon',
     name: 'Canon in D, bass line (Pachelbel, c. 1680)',
-    about: 'Eight notes that hold up half the songs you know. Two beats each, on the three lowest strings, which makes it a clean drill for the picking hand.',
+    about: 'Eight notes that hold up half the songs you know, played twice, because a ground bass is meant to come round again. Two beats each, on the three lowest strings, which makes it a clean drill for the picking hand.',
     beatsPerBar: 4,
     notes: [
+      n(2, 0, 2), n(1, 0, 2), n(1, 2, 2), n(0, 2, 2),
+      n(0, 3, 2), n(2, 0, 2), n(0, 3, 2), n(1, 0, 2),
       n(2, 0, 2), n(1, 0, 2), n(1, 2, 2), n(0, 2, 2),
       n(0, 3, 2), n(2, 0, 2), n(0, 3, 2), n(1, 0, 2),
     ],
   },
   {
+    id: 'prelude',
+    name: 'Prelude in C, opening (Bach, 1722)',
+    about: 'The first two bars of the first prelude, as the arpeggio it is. Bach died in 1750. Keep the picking hand even and let each note ring into the next.',
+    beatsPerBar: 4,
+    notes: [
+      n(1, 3), n(2, 2), n(3, 0), n(4, 1), n(5, 0), n(3, 0), n(4, 1), n(5, 0),
+      n(1, 3), n(2, 2), n(3, 0), n(4, 1), n(5, 0), n(3, 0), n(4, 1), n(5, 0),
+      n(1, 3), n(2, 0), n(3, 2), n(4, 3), n(5, 1), n(3, 2), n(4, 3), n(5, 1),
+      n(1, 3), n(2, 0), n(3, 2), n(4, 3), n(5, 1), n(3, 2), n(4, 3), n(5, 1),
+    ],
+  },
+  {
+    id: 'greensleeves',
+    name: 'Greensleeves, first phrase (traditional, 16th century)',
+    about: 'Older than copyright itself. The tune is in A minor and the whole phrase stays on the top string. Three beats to the bar.',
+    beatsPerBar: 3,
+    notes: [
+      n(5, 5, 1), n(5, 8, 1), n(5, 10, 0.5), n(5, 12, 1),
+      n(5, 13, 0.5), n(5, 12, 1), n(5, 10, 1), n(5, 7, 0.5),
+      n(5, 3, 1), n(5, 5, 0.5), n(5, 7, 1), n(5, 8, 1),
+      n(5, 5, 1), n(5, 5, 0.5), n(5, 4, 1), n(5, 5, 2.5),
+    ],
+  },
+  {
+    id: 'blues-a',
+    name: 'Twelve bar blues in A (original)',
+    about: 'The full twelve bars, four notes to each, written for this app. The twelve bar form is a form and not a song, so there is nothing here to license. Once this is steady, swing it.',
+    beatsPerBar: 4,
+    notes: [
+      n(1, 0, 1), n(2, 2, 1), n(1, 0, 1), n(2, 4, 1),
+      n(1, 0, 1), n(2, 2, 1), n(1, 0, 1), n(2, 4, 1),
+      n(1, 0, 1), n(2, 2, 1), n(1, 0, 1), n(2, 4, 1),
+      n(1, 0, 1), n(2, 2, 1), n(1, 0, 1), n(2, 4, 1),
+      n(2, 0, 1), n(3, 2, 1), n(2, 0, 1), n(3, 4, 1),
+      n(2, 0, 1), n(3, 2, 1), n(2, 0, 1), n(3, 4, 1),
+      n(1, 0, 1), n(2, 2, 1), n(1, 0, 1), n(2, 4, 1),
+      n(1, 0, 1), n(2, 2, 1), n(1, 0, 1), n(2, 4, 1),
+      n(0, 0, 1), n(1, 2, 1), n(0, 0, 1), n(1, 4, 1),
+      n(2, 0, 1), n(3, 2, 1), n(2, 0, 1), n(3, 4, 1),
+      n(1, 0, 1), n(2, 2, 1), n(1, 0, 1), n(2, 4, 1),
+      n(0, 0, 1), n(1, 2, 1), n(0, 0, 1), n(1, 4, 1),
+    ],
+  },
+  {
+    id: 'moonlight',
+    name: 'Moonlight Sonata, opening (Beethoven, 1801)',
+    about: 'The arpeggio the first movement is built on, in C sharp minor. Beethoven died in 1827. Let every note ring and do not rush the climb.',
+    beatsPerBar: 3,
+    notes: [
+      n(3, 1), n(4, 2), n(5, 0), n(3, 1), n(4, 2), n(5, 0),
+      n(3, 1), n(4, 2), n(5, 0), n(3, 1), n(4, 2), n(5, 0),
+      n(3, 2), n(4, 2), n(5, 0), n(3, 2), n(4, 2), n(5, 0),
+      n(3, 2), n(4, 3), n(5, 2), n(3, 2), n(4, 3), n(5, 2),
+    ],
+  },
+  {
+    id: 'chug-e',
+    name: 'Palm mute chug in E (original)',
+    about: 'Four bars on the low E with the hand resting on the strings by the bridge. Nothing to learn and everything to get even. Written for this app.',
+    beatsPerBar: 4,
+    notes: [
+      n(0, 0), n(0, 0), n(0, 0), n(0, 0), n(0, 0), n(0, 0), n(0, 3), n(0, 5),
+      n(0, 0), n(0, 0), n(0, 0), n(0, 0), n(0, 0), n(0, 0), n(0, 5), n(0, 3),
+      n(0, 0), n(0, 0), n(1, 2), n(0, 0), n(0, 0), n(1, 0), n(0, 0), n(0, 3),
+      n(0, 0), n(0, 0), n(0, 0), n(0, 3), n(0, 2), n(0, 0), n(0, 0), n(0, 0),
+    ],
+  },
+  {
+    id: 'folk-g',
+    name: 'Folk picking in G (original)',
+    about: 'Thumb on the bass note, fingers on the three above it, through G, E minor, C and D. Written for this app. The bass note is the only one that moves between chords.',
+    beatsPerBar: 3,
+    notes: [
+      n(0, 3), n(3, 0), n(4, 0), n(5, 3), n(4, 0), n(3, 0),
+      n(0, 0), n(3, 0), n(4, 0), n(5, 0), n(4, 0), n(3, 0),
+      n(1, 3), n(3, 0), n(4, 1), n(5, 0), n(4, 1), n(3, 0),
+      n(2, 0), n(3, 2), n(4, 3), n(5, 2), n(4, 3), n(3, 2),
+    ],
+  },
+  {
+    id: 'harmonic-a',
+    name: 'A harmonic minor run (original)',
+    about: 'The scale with the raised seventh, which is where its sound comes from: the step from G sharp up to A is a semitone and the one below it is a tone and a half. Up and down, twice. Written for this app.',
+    beatsPerBar: 4,
+    notes: [
+      n(1, 0), n(1, 2), n(1, 3), n(2, 0), n(2, 2), n(2, 3), n(3, 1), n(3, 2),
+      n(3, 1), n(2, 3), n(2, 2), n(2, 0), n(1, 3), n(1, 2), n(1, 0), n(1, 0),
+      n(1, 0), n(1, 2), n(1, 3), n(2, 0), n(2, 2), n(2, 3), n(3, 1), n(3, 2),
+      n(3, 1), n(2, 3), n(2, 2), n(2, 0), n(1, 3), n(1, 2), n(1, 0), n(1, 0),
+    ],
+  },
+  {
+    id: 'octaves-g',
+    name: 'Octave jumps in G (original)',
+    about: 'The same note low and high, back to back, up the scale. The jump is the exercise: the fretting hand has to arrive without feeling for it. Written for this app.',
+    beatsPerBar: 4,
+    notes: [
+      n(0, 3), n(3, 0), n(0, 3), n(3, 0), n(1, 0), n(3, 2), n(1, 0), n(3, 2),
+      n(1, 2), n(3, 4), n(1, 2), n(3, 4), n(1, 3), n(4, 1), n(1, 3), n(4, 1),
+      n(2, 0), n(4, 3), n(2, 0), n(4, 3), n(2, 2), n(5, 0), n(2, 2), n(5, 0),
+      n(2, 4), n(5, 2), n(2, 4), n(5, 2), n(3, 0), n(5, 3), n(3, 0), n(5, 3),
+    ],
+  },
+  {
+    id: 'walking-c',
+    name: 'Walking bass in C (original)',
+    about: 'One note a beat, walking through C, F and G and landing back on C. Written for this app. The point is that the first note of each bar is the chord and the rest are the way there.',
+    beatsPerBar: 4,
+    notes: [
+      n(1, 3, 1), n(2, 2, 1), n(3, 0, 1), n(3, 2, 1),
+      n(2, 3, 1), n(3, 2, 1), n(4, 1, 1), n(3, 2, 1),
+      n(3, 0, 1), n(4, 0, 1), n(4, 3, 1), n(4, 0, 1),
+      n(1, 3, 1), n(2, 0, 1), n(2, 2, 1), n(2, 3, 1),
+    ],
+  },
+  {
     id: 'twinkle',
-    name: 'Ah vous dirai-je, maman (1761)',
+    name: 'Ah vous dirai-je, maman, whole tune (1761)',
     about: 'The tune everybody knows as Twinkle Twinkle. Published in 1761, so it is nobody’s property now.',
     beatsPerBar: 4,
     notes: [
+      n(4, 1, 1), n(4, 1, 1), n(5, 3, 1), n(5, 3, 1),
+      n(5, 5, 1), n(5, 5, 1), n(5, 3, 2),
+      n(5, 1, 1), n(5, 1, 1), n(5, 0, 1), n(5, 0, 1),
+      n(4, 3, 1), n(4, 3, 1), n(4, 1, 2),
+      n(5, 3, 1), n(5, 3, 1), n(5, 1, 1), n(5, 1, 1),
+      n(5, 0, 1), n(5, 0, 1), n(4, 3, 2),
+      n(5, 3, 1), n(5, 3, 1), n(5, 1, 1), n(5, 1, 1),
+      n(5, 0, 1), n(5, 0, 1), n(4, 3, 2),
       n(4, 1, 1), n(4, 1, 1), n(5, 3, 1), n(5, 3, 1),
       n(5, 5, 1), n(5, 5, 1), n(5, 3, 2),
       n(5, 1, 1), n(5, 1, 1), n(5, 0, 1), n(5, 0, 1),
@@ -248,6 +397,7 @@ export function initRiffs(root, getA4) {
   let startTime = 0;
   let totalBeats = 0;
   const marks = [];        // { col, time } waiting to be drawn
+  let bus = null;
 
   RIFFS.forEach((r) => {
     const o = document.createElement('option');
@@ -337,6 +487,7 @@ export function initRiffs(root, getA4) {
             duration: Math.max(0.25, col.d * spb * 0.95),
             type: 'triangle',
             gain: 0.22,
+            destination: bus,
           });
         });
       }
@@ -355,7 +506,7 @@ export function initRiffs(root, getA4) {
     env.gain.setValueAtTime(0.0001, time);
     env.gain.exponentialRampToValueAtTime(accent ? 0.34 : 0.2, time + 0.002);
     env.gain.exponentialRampToValueAtTime(0.0001, time + 0.04);
-    osc.connect(env).connect(masterOut());
+    osc.connect(env).connect(bus);
     osc.start(time);
     osc.stop(time + 0.06);
   }
@@ -381,6 +532,8 @@ export function initRiffs(root, getA4) {
 
   function start() {
     ensureAudio();
+    killBus(bus);
+    bus = createBus();
     const c = audioCtx();
     playing = true;
     marks.length = 0;
@@ -410,6 +563,8 @@ export function initRiffs(root, getA4) {
     playing = false;
     clearInterval(timer);
     cancelAnimationFrame(raf);
+    killBus(bus);
+    bus = null;
     marks.length = 0;
     grid.querySelectorAll('.tab-col[data-col]').forEach((el) => { el.dataset.now = 'false'; });
     playBtn.textContent = 'Play';

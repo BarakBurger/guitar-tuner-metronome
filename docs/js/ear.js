@@ -1,6 +1,6 @@
 // Interval trainer. Plays two notes and asks for the distance between them.
 
-import { ensureAudio, audioCtx, blip } from './audio.js';
+import { ensureAudio, audioCtx, createBus, killBus, blip } from './audio.js';
 import { INTERVALS, midiToFreq } from './theory.js';
 
 export function initEar(root, getA4) {
@@ -18,6 +18,7 @@ export function initEar(root, getA4) {
   let answered = false;
   let right = 0;
   let asked = 0;
+  let bus = null;
 
   function pool() {
     return rangeSel.value === 'simple' ? INTERVALS.filter((i) => i.common) : INTERVALS;
@@ -45,13 +46,15 @@ export function initEar(root, getA4) {
 
   function play() {
     ensureAudio();
+    killBus(bus);
+    bus = createBus();
     const c = audioCtx();
     const t = c.currentTime + 0.1;
     const a4 = getA4();
     const first = current.descending ? current.high : current.low;
     const second = current.descending ? current.low : current.high;
-    blip(midiToFreq(first, a4), t, { duration: 0.75, type: 'triangle', gain: 0.25 });
-    blip(midiToFreq(second, a4), t + 0.85, { duration: 0.75, type: 'triangle', gain: 0.25 });
+    blip(midiToFreq(first, a4), t, { duration: 0.75, type: 'triangle', gain: 0.25, destination: bus });
+    blip(midiToFreq(second, a4), t + 0.85, { duration: 0.75, type: 'triangle', gain: 0.25, destination: bus });
   }
 
   function next() {
@@ -102,5 +105,5 @@ export function initEar(root, getA4) {
   });
 
   drawAnswers();
-  return { stop: () => {} };
+  return { stop: () => { killBus(bus); bus = null; } };
 }
