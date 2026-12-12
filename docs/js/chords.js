@@ -7,7 +7,7 @@ const W = 190, H = 230;
 const LEFT = 30, TOP = 44;
 const STRING_GAP = 26, FRET_GAP = 34, FRETS = 5;
 
-function diagram(shape) {
+export function chordDiagram(shape) {
   const { frets, baseFret, barre } = shape;
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
@@ -128,7 +128,7 @@ export function initChords(root, getA4) {
     shape = chordShape(pc, type.id);
 
     stage.innerHTML = '';
-    const svg = diagram(shape);
+    const svg = chordDiagram(shape);
     const fingering = shape.frets.map((f) => (f === null ? 'x' : f)).join(' ');
     svg.setAttribute('aria-label', `${noteName(pc, useFlats)}${type.suffix} fingering, lowest string first: ${fingering}`);
     stage.appendChild(svg);

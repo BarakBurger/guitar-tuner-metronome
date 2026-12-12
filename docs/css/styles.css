@@ -546,3 +546,38 @@ body {
 .wordmark { font-size: 15px; line-height: 1.2; white-space: nowrap; }
 .wordmark-amp { color: var(--text-faint); }
 @media (min-width: 1024px) { .wordmark { font-size: 19px; } }
+
+/* ------------------------------------------------------- chord changes -- */
+
+.presets { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.preset-btn {
+  font: inherit; font-size: 13px;
+  min-height: 44px; padding: 0 var(--space-3);
+  background: var(--surface-2); color: var(--text-dim);
+  border: 1px solid var(--border); border-radius: 999px;
+  cursor: pointer; white-space: nowrap; touch-action: manipulation;
+  transition: color var(--fast) var(--ease), border-color var(--fast) var(--ease);
+}
+.preset-btn:hover { color: var(--text); border-color: var(--text-faint); }
+
+.prog-list { display: flex; flex-wrap: wrap; gap: var(--space-2); min-height: 32px; }
+.prog-chip {
+  font-size: 14px; font-weight: 500;
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--text-dim);
+  transition: background var(--fast) var(--ease), color var(--fast) var(--ease), border-color var(--fast) var(--ease);
+}
+.prog-chip[data-now="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
+
+.prog-stage { display: flex; gap: var(--space-4); align-items: flex-start; justify-content: center; }
+.prog-slot { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-1); }
+.prog-slot-next { opacity: 0.62; }
+.prog-slot svg { max-width: 100%; height: auto; }
+.prog-label { margin: 0; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-faint); }
+.prog-name { margin: 0; font-family: var(--font-display); font-size: 26px; line-height: 1.2; }
+.prog-slot-next .prog-name { font-size: 20px; }
+.prog-count {
+  margin: 0; text-align: center; font-size: 15px; color: var(--accent);
+  min-height: 1.5em; letter-spacing: 0.02em;
+}

@@ -37,7 +37,8 @@ How it works, briefly:
 |---|---|
 | **Tuner** | Live pitch detection from the microphone. Guitar standard, drop D, half and full step down, open G, open D, DADGAD, 4 and 5 string bass, ukulele, or chromatic. Reference A from 415 to 466 Hz. Includes a drone to tune against by ear. |
 | **Metronome** | 30 to 300 BPM, 1 to 12 beats per bar, quarters, eighths, triplets or sixteenths, accented downbeat, tap tempo. |
-| **Riff trainer** | Tablature that plays back at a tempo with a count-in, an optional click and a playhead that walks across the tab. For timing, not for learning songs. |
+| **Riff trainer** | Thirteen exercises: technical drills, three riffs written for this app, and classical pieces out of copyright. Tablature that plays back at a tempo with a count-in, an optional click and a playhead that walks across it. Paste your own tab too. |
+| **Chord changes** | Type a progression, `Am F C G`, and it counts you through it at a tempo. The next shape is on screen the whole time with a beat countdown, because the change is the part that needs practising. |
 | **Interval trainer** | Two notes, name the distance. Five common intervals or all twelve, up, down or mixed. |
 | **Chord book** | Search by name (`Cmaj7`, `F#m`, `Bb7`, `Asus4`) or pick a root and a type. Open and barre shapes, with the notes and playback. |
 
@@ -48,10 +49,22 @@ publishers have taken that position since the
 [OLGA takedown in 2006](https://en.wikipedia.org/wiki/On-line_Guitar_Archive), and the large tab
 sites license their catalogues.
 
-So none ships here. The riff trainer contains technical exercises, which are not compositions,
-and tunes whose copyright has expired: Beethoven's Ode to Joy (1824) and *Ah vous dirai-je,
-maman* (1761). For anything else there is a box to paste your own tab, which is parsed in your
-browser and stays there.
+So none ships here. What does:
+
+- **Technical exercises**, which are not compositions: a chromatic warm up, the first pentatonic
+  box, a sixteenth note drill, string skipping, a blues bass line.
+- **Three riffs written for this app**, so there is nothing to license: an open E drone, an A
+  minor fingerpicked roll, and a single note groove in D. Take them.
+- **Pieces whose copyright has expired**: Beethoven's Ode to Joy (1824) and the opening of
+  Für Elise (1810), Petzold's Minuet in G (1725), the bass line of Pachelbel's Canon
+  (c. 1680) and *Ah vous dirai-je, maman* (1761). The works are public domain and the
+  arrangements are ours, written out here rather than copied from an edition.
+
+For anything else there is a box to paste your own tab, which is parsed in your browser and
+stays there.
+
+To add a piece, append to the `RIFFS` array in `docs/js/riffs.js`. A note is
+`n(string, fret, beats)` with string 0 as the low E.
 
 ## How it works
 

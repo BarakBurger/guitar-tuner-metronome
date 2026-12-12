@@ -6,6 +6,7 @@ import { initDrone } from './drone.js';
 import { initEar } from './ear.js';
 import { initChords } from './chords.js';
 import { initRiffs } from './riffs.js';
+import { initChanges } from './changes.js';
 
 const ICON = {
   tuner: '<path d="M12 3v12.5"/><circle cx="9" cy="18" r="3"/><path d="M12 6l7-2v11.5"/><circle cx="16" cy="15.5" r="3"/>',
@@ -18,7 +19,7 @@ const ICON = {
 const TOOLS = [
   { id: 'tuner',     label: 'Tuner',     title: 'Tuner' },
   { id: 'metronome', label: 'Metro',     title: 'Metronome' },
-  { id: 'riffs',     label: 'Riffs',     title: 'Riff trainer' },
+  { id: 'riffs',     label: 'Riffs',     title: 'Riffs and chord changes' },
   { id: 'ear',       label: 'Ear',       title: 'Interval trainer' },
   { id: 'chords',    label: 'Chords',    title: 'Chord book' },
 ];
@@ -89,6 +90,7 @@ function show(id, { focus = true } = {}) {
   if (tool.id !== 'tuner' && tools.tuner) tools.tuner.stop();
   if (tool.id !== 'tuner' && tools.drone) tools.drone.stop();
   if (tool.id !== 'riffs' && tools.riffs) tools.riffs.stop();
+  if (tool.id !== 'riffs' && tools.changes) tools.changes.stop();
   if (tool.id === 'tuner' && tools.tuner) tools.tuner.paintA4();
 
   save({ tool: tool.id });
@@ -112,6 +114,7 @@ tools.tuner = initTuner(main, getA4, setA4);
 tools.metronome = initMetronome(main);
 tools.drone = initDrone(main, getA4);   // its card lives inside the tuner page
 tools.riffs = initRiffs(main, getA4);
+tools.changes = initChanges(main, getA4);   // its card lives inside the riffs page
 tools.ear = initEar(main, getA4);
 tools.chords = initChords(main, getA4);
 

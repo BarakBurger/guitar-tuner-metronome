@@ -208,6 +208,70 @@
           <p class="error-text" id="own-tab-error" role="alert" hidden></p>
         </details>
       </div>
+
+      <div class="card">
+        <h2 class="card-title">Chord changes</h2>
+        <p class="lede">Type a progression and it counts you through it. The next shape stays on
+        screen the whole time, because the change is the part that needs practising, not the chord.</p>
+
+        <label class="field">
+          <span class="field-label">Your chords</span>
+          <input type="text" id="prog-input" class="input" value="Am F C G" autocomplete="off"
+                 spellcheck="false" placeholder="Am F C G">
+        </label>
+        <div class="presets" role="group" aria-label="Common progressions">
+          <button type="button" class="preset-btn" data-preset="Am F C G">Am F C G</button>
+          <button type="button" class="preset-btn" data-preset="G D Em C">G D Em C</button>
+          <button type="button" class="preset-btn" data-preset="C A7 Dm G7">C A7 Dm G7</button>
+          <button type="button" class="preset-btn" data-preset="E A B7">E A B7</button>
+        </div>
+        <p class="error-text" id="prog-error" role="alert" hidden></p>
+        <div class="prog-list" id="prog-list" aria-label="The progression"></div>
+
+        <div class="prog-stage">
+          <div class="prog-slot">
+            <p class="prog-label">Now</p>
+            <p class="prog-name" id="prog-now-name">&ndash;</p>
+            <div id="prog-now-diagram"></div>
+          </div>
+          <div class="prog-slot prog-slot-next">
+            <p class="prog-label">Next</p>
+            <p class="prog-name" id="prog-next-name">&ndash;</p>
+            <div id="prog-next-diagram"></div>
+          </div>
+        </div>
+        <p class="prog-count num" id="prog-count" aria-live="polite"></p>
+
+        <div class="row row-wrap">
+          <label class="field">
+            <span class="field-label">Bars on each chord</span>
+            <select id="prog-bars" class="select">
+              <option value="1" selected>1 bar</option>
+              <option value="2">2 bars</option>
+              <option value="4">4 bars</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">Tempo</span>
+            <span class="stepper">
+              <button type="button" class="step-btn" id="prog-bpm-down" aria-label="Slower by five beats per minute">&minus;</button>
+              <output class="stepper-value num" id="prog-bpm-value">70</output>
+              <button type="button" class="step-btn" id="prog-bpm-up" aria-label="Faster by five beats per minute">+</button>
+            </span>
+          </label>
+        </div>
+        <label class="slider-wrap">
+          <span class="sr-only">Chord change tempo in beats per minute</span>
+          <input type="range" id="prog-bpm" class="slider" min="30" max="240" step="1" value="70">
+        </label>
+
+        <div class="row row-center toggles">
+          <label class="check"><input type="checkbox" id="prog-strum" checked> <span>Strum each chord</span></label>
+        </div>
+        <div class="row row-center">
+          <button type="button" class="btn btn-primary btn-wide" id="prog-play">Play</button>
+        </div>
+      </div>
     </section>
 
     <!-- ========================== EAR TRAINER ========================== -->

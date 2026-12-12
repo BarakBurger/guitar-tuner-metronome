@@ -79,6 +79,71 @@ export const RIFFS = [
       n(5, 0, 1), n(4, 3, 1), n(4, 3, 2),
     ],
   },
+  // --- Written for this app, so there is nothing to license. Take them. ---
+  {
+    id: 'drone-e',
+    name: 'Open E drone (original)',
+    about: 'The open low E is the pulse and everything answers it. Written for this app, so it is yours to keep. Two bars, eighth notes, all in E minor.',
+    beatsPerBar: 4,
+    notes: [
+      n(0, 0), n(0, 3), n(0, 0), n(1, 0), n(0, 0), n(0, 3), n(0, 2), n(0, 0),
+      n(0, 0), n(0, 3), n(0, 0), n(1, 2), n(1, 0), n(0, 3), n(0, 0), n(0, 0),
+    ],
+  },
+  {
+    id: 'am-roll',
+    name: 'A minor roll (original)',
+    about: 'A fingerpicked roll through A minor, F, C and G, three beats to each. Written for this app. Play it with thumb on the bass note and the same two fingers on the rest.',
+    beatsPerBar: 3,
+    notes: [
+      n(1, 0), n(3, 2), n(4, 1), n(5, 0), n(4, 1), n(3, 2),
+      n(2, 3), n(3, 2), n(4, 1), n(5, 0), n(4, 1), n(3, 2),
+      n(1, 3), n(3, 0), n(4, 1), n(5, 0), n(4, 1), n(3, 0),
+      n(0, 3), n(3, 0), n(4, 0), n(5, 3), n(4, 0), n(3, 0),
+    ],
+  },
+  {
+    id: 'd-groove',
+    name: 'D groove (original)',
+    about: 'A single note riff on the D string and the one above it, built on D, E, F, G and A. Written for this app. Keep the picking hand moving even on the held notes.',
+    beatsPerBar: 4,
+    notes: [
+      n(2, 0), n(2, 0), n(3, 0), n(2, 2), n(2, 0), n(2, 3), n(2, 2), n(2, 0),
+      n(2, 0), n(3, 2), n(3, 0), n(2, 3), n(2, 2), n(2, 0), n(2, 0), n(2, 0),
+    ],
+  },
+  {
+    id: 'furelise',
+    name: 'F\u00FCr Elise, opening (Beethoven, 1810)',
+    about: 'The whole opening sits on the top string, so the left hand only moves along one line. Out of copyright: Beethoven died in 1827. The arrangement is ours.',
+    beatsPerBar: 3,
+    notes: [
+      n(5, 12), n(5, 11), n(5, 12), n(5, 11), n(5, 12), n(5, 7),
+      n(5, 10), n(5, 8), n(5, 5, 1.5),
+    ],
+  },
+  {
+    id: 'minuet',
+    name: 'Minuet in G, opening (Petzold, 1725)',
+    about: 'The one from Bach\u2019s notebook that Bach did not write. Petzold died in 1733, so it is long out of copyright. Three beats to the bar, and the first note of each bar is the one to land on.',
+    beatsPerBar: 3,
+    notes: [
+      n(5, 10, 1), n(5, 3, 0.5), n(5, 5, 0.5), n(5, 7, 0.5), n(5, 8, 0.5),
+      n(5, 10, 1), n(5, 3, 1), n(5, 3, 1),
+      n(5, 12, 1), n(5, 5, 0.5), n(5, 7, 0.5), n(5, 8, 0.5), n(5, 10, 0.5),
+      n(5, 12, 1), n(5, 3, 1), n(5, 3, 1),
+    ],
+  },
+  {
+    id: 'canon',
+    name: 'Canon in D, bass line (Pachelbel, c. 1680)',
+    about: 'Eight notes that hold up half the songs you know. Two beats each, on the three lowest strings, which makes it a clean drill for the picking hand.',
+    beatsPerBar: 4,
+    notes: [
+      n(2, 0, 2), n(1, 0, 2), n(1, 2, 2), n(0, 2, 2),
+      n(0, 3, 2), n(2, 0, 2), n(0, 3, 2), n(1, 0, 2),
+    ],
+  },
   {
     id: 'twinkle',
     name: 'Ah vous dirai-je, maman (1761)',
