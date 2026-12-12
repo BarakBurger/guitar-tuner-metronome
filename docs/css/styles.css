@@ -26,7 +26,7 @@
   src: url('../fonts/righteous-400.woff2') format('woff2');
 }
 
-/* Practice Kit
+/* Guitar Tuner & Metronome
    Style: OLED dark. Deep near-black surfaces, one warm accent, high contrast text.
    Type: Righteous for the wordmark and tool titles, Poppins for everything else,
    system monospace for every number so readouts do not jitter as digits change. */

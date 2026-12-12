@@ -25,7 +25,7 @@ const TOOLS = [
 
 // ------------------------------------------------------------ shared state
 
-const STORE_KEY = 'practice-kit';
+const STORE_KEY = 'guitar-tuner-metronome';
 
 function load() {
   try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }
@@ -80,7 +80,7 @@ function show(id, { focus = true } = {}) {
   });
 
   heading.textContent = tool.title;
-  document.title = `${tool.title} · Practice Kit`;
+  document.title = `${tool.title} · Guitar Tuner & Metronome`;
 
   // The microphone, the drone and the riff player all stop when you leave their page:
   // the mic for privacy, the other two because they are tied to what is on screen.
