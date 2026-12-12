@@ -31,6 +31,22 @@ How it works, briefly:
 
 ---
 
+## Languages
+
+Sixteen, the same set Sunshine ships: English, Arabic, German, Spanish, French, Hebrew, Hindi,
+Indonesian, Italian, Japanese, Korean, Portuguese, Russian, Turkish, Ukrainian and Simplified
+Chinese. Arabic and Hebrew get a mirrored layout, with four things held left to right on
+purpose: tablature reads low string to high in every language, the tuner meter runs flat to
+sharp, the tab box is ASCII art, and a frequency is not a sentence.
+
+The language comes from the browser and can be changed in the About box. Every catalogue is
+174 keys in `docs/js/i18n.js`, each one falling back to English key by key, so a half finished
+language degrades instead of breaking. `tools/add_language.py` refuses to write a catalogue
+whose keys do not match English, because a missing key is invisible at runtime.
+
+The riff titles and their descriptions stay in English: they are musical content rather than
+interface, and mostly proper nouns.
+
 ## The tools
 
 | Tool | What it does |
