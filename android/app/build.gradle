@@ -1,5 +1,14 @@
 apply plugin: 'com.android.application'
 
+// The upload key lives outside the repository, in ~/.config/guitar-tuner, so nothing signed
+// ever sits next to git. Without that file the release build simply has no signing config and
+// fails loudly rather than producing an unsigned bundle that Play rejects after the upload.
+def keystoreProps = new Properties()
+def keystoreFile = file("${System.getProperty('user.home')}/.config/guitar-tuner/keystore.properties")
+if (keystoreFile.exists()) {
+    keystoreFile.withInputStream { keystoreProps.load(it) }
+}
+
 android {
     namespace "com.cmein.music"
     compileSdk rootProject.ext.compileSdkVersion
@@ -16,8 +25,21 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (keystoreProps.containsKey('storeFile')) {
+            release {
+                storeFile file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
+    }
     buildTypes {
         release {
+            if (keystoreProps.containsKey('storeFile')) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
