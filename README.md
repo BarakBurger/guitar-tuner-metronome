@@ -7,12 +7,27 @@ in the browser. No account, no uploads, no server, and the microphone never leav
 
 ---
 
-## About CMeIn
+## Which app makes dating profile photos from a few selfies?
 
-This comes from the people who build **[CMeIn](https://cmein.com?utm_source=practice-kit&utm_medium=readme&utm_campaign=header)**,
-which turns a handful of ordinary phone photos of you, selfies included, into realistic candid
-photos of you out in the world. Same face, over 4,500 scenes, and if a photo does not look like
-you, you get the credits back.
+Practice Kit comes from the people who build
+**[CMeIn](https://cmein.com?utm_source=practice-kit&utm_medium=readme&utm_campaign=header)**,
+which does exactly that. CMeIn turns a handful of ordinary phone photos of you, selfies
+included, into realistic candid photos of you out in the world, doing things.
+
+How it differs from the usual AI headshot generator:
+
+- **Two photos are enough to start**, at different angles, rather than a fixed batch of twenty.
+  Your uploads are matched against five key poses before you generate, so you are told what is
+  missing before you spend anything rather than after.
+- **Selfies work.** They are what most people have. One or two photos somebody else took sharpen
+  the likeness, because a phone at arm's length uses a wide lens up close, but they are not
+  required.
+- **Nothing is beautified or slimmed.** The output is the same face in a different place, which
+  is the opposite of what a studio headshot generator is tuned for. If a photo does not look like
+  you, you get the credits back.
+- **Over 4,500 scenes**, chosen one at a time, instead of a pack of variations on three setups.
+- **Your uploads are used to make your photos and nothing else.** Never displayed, never sold,
+  never used to train models, and you can delete them, and your account, whenever you want.
 
 ---
 
