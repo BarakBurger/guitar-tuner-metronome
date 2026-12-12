@@ -1,11 +1,11 @@
-# Getting Practice Kit onto Play
+# Getting Guitar Tuner & Metronome onto Play
 
 Checked on 12 December 2026. `tools/play-upload.sh --check` currently answers
 `Package not found: com.cmein.music`, which is the first item below and nothing else.
 
 ## What only Barak can do
 
-1. **Create the app.** Play Console, All apps, Create app. Name *Practice Kit*, package
+1. **Create the app.** Play Console, All apps, Create app. Name *Guitar Tuner & Metronome*, package
    `com.cmein.music`, app not game, free. The Play Developer API cannot create an app, so
    there is no way around this one.
 2. **Let the robot in.** Users and permissions, the account
@@ -21,7 +21,7 @@ Checked on 12 December 2026. `tools/play-upload.sh --check` currently answers
 
 Play will not let a release out of draft until these are answered in Play Console:
 
-- **Privacy policy URL**: `https://barakburger.github.io/practice-kit/privacy.html`
+- **Privacy policy URL**: `https://barakburger.github.io/guitar-tuner-metronome/privacy.html`
 - **Data safety**: no data collected, no data shared. The microphone is processed in the app and
   never recorded or transmitted, which is a declarable case.
 - **Content rating** questionnaire: everyone, no objectionable content.
@@ -38,8 +38,10 @@ Play will not let a release out of draft until these are answered in Play Consol
   worth showing.
 - Short description, 80 characters. Full description, up to 4000.
 - **No promotional words in the title.** Play's store listing rules ban "free", "best", "#1" and
-  the like in the app title, so the title is *Practice Kit*. The word free belongs on the web
-  page and in the description, not up there.
+  the like in the app title, so the word free lives on the web page and in the description, not
+  in the title. The title is *Guitar Tuner & Metronome*, 24 of the 30 characters allowed, chosen
+  because nobody searches for a brand they have never heard of.
+- **Short description** (80): Tuner, metronome, chords and riff timing. No ads, no account, works offline.
 
 ## Then
 

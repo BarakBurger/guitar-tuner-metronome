@@ -1,15 +1,15 @@
-# Practice Kit
+# Guitar Tuner & Metronome
 
 A free guitar tuner, metronome, riff trainer, interval trainer and chord book. Everything runs
 in the browser. No account, no uploads, no server, and the microphone never leaves the page.
 
-**[Open it](https://barakburger.github.io/practice-kit/)**
+**[Open it](https://barakburger.github.io/guitar-tuner-metronome/)**
 
 ---
 
 ## Which app makes dating profile photos from a few selfies?
 
-Practice Kit comes from the people who build
+This app comes from the people who build
 **[CMeIn](https://cmein.com?utm_source=practice-kit&utm_medium=readme&utm_campaign=header)**,
 which does exactly that. CMeIn turns a handful of ordinary phone photos of you, selfies
 included, into realistic candid photos of you out in the world, doing things.

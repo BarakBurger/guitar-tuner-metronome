@@ -1,6 +1,6 @@
 {
   "appId": "com.cmein.music",
-  "appName": "Practice Kit",
+  "appName": "Guitar Tuner & Metronome",
   "webDir": "docs",
   "android": {
     "allowMixedContent": false
