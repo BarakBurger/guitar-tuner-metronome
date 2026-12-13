@@ -1,0 +1,29 @@
+Answers to all seven points, also added to App Review Information, Notes.
+
+1. SCREEN RECORDING
+Attached. Recorded on an iPhone 17 Pro Max on the latest iOS, from app launch, showing the tuner reading a played string, the metronome running, a riff playing while the tablature scrolls, the interval trainer and the chord book. There is no registration, login or account deletion flow, because the app has no accounts and no server, no user-generated content anyone can see, and nothing paid, so none of those flows appear.
+
+2. PURPOSE AND AUDIENCE
+A free practice toolkit for people learning guitar or bass. A learner normally juggles three or four apps to practise, most ad supported or on subscription. This one puts five tools in one place, free, no ads, no account, no network use: a chromatic tuner with a reference drone, a metronome with subdivisions and tap tempo, a riff player that scrolls tablature while sounding each note, an ear trainer and a chord book. Audience: beginner to intermediate guitar and bass players, and teachers.
+
+3. SETUP AND ACCESS
+Nothing to set up: no account, no login, no credentials, no sample files. Every feature works on first launch, offline, from the five tabs.
+Tuner: tap Listen, allow the microphone, play one string. Note name, cents and needle update live; A4 is adjustable.
+Metronome: tap Start. Tempo by slider, buttons or Tap tempo. Beats per bar and subdivision are dropdowns.
+Riffs: pick an exercise, tap Play. The tab scrolls and each note sounds. Lower down, a box plays plain text tablature.
+Ear: tap New interval, hear two notes, tap your answer.
+Chords: type a chord name or pick root and type, see the shape, tap Hear it.
+
+4. EXTERNAL SERVICES
+None. The app makes no network requests at all and runs fully in airplane mode from first launch. No analytics, crash reporting, advertising, authentication, payment processor, AI service or data provider. The only third party code is Capacitor 7 (Ionic), hosting our own HTML, CSS and JavaScript in a WKWebView. All sound is generated on the device with the Web Audio API, and the tuner's pitch detection is our own autocorrelation code over the microphone stream. The microphone is read only in the Tuner, only while Listen is on, and the audio is never recorded, stored or sent. Everything is in the bundle, nothing is downloaded, and only settings are kept on the device.
+
+5. REGIONAL DIFFERENCES
+None. Features and content are identical everywhere. The interface is in 16 languages (English, Arabic, German, Spanish, French, Hebrew, Hindi, Indonesian, Italian, Japanese, Korean, Portuguese, Russian, Turkish, Ukrainian, Chinese), all in the bundle, following the device language with a picker to change it. Arabic and Hebrew lay out right to left.
+
+6. REGULATED INDUSTRY AND THIRD-PARTY MATERIAL
+Not a regulated industry. The practice content is two groups only. Twelve exercises written by us for this app, each labelled "original" in the picker, and public domain classical pieces, each labelled with composer and date, all long out of copyright: Ode to Joy (Beethoven 1824), Fur Elise (Beethoven 1810), Minuet in G (Petzold 1725), Canon in D (Pachelbel c.1680), Prelude in C (Bach 1722), Greensleeves (traditional, 16th century), Moonlight Sonata (Beethoven 1801), Symphony No. 5 (Beethoven 1808), Toccata in D minor (Bach c.1704), Funeral March (Chopin 1839), Ah vous dirai-je maman (1761). None is a recording: each is our own note data, synthesised at playback, so the app holds no third-party recording and no sheet music file.
+
+7. IN-APP PURCHASE
+There is none, and none is configured. Nothing is for sale: no subscription, no paid tier, no unlockable feature, no tip jar, no ads. The app is free and complete on first launch.
+
+The "paste your own tab" box in Riffs takes text typed on the device, plays it and discards it. Nothing is uploaded or stored and no one else can see it, so there is no user-to-user content and nothing to report or block.
