@@ -225,6 +225,15 @@
           <button type="button" class="preset-btn" data-preset="C A7 Dm G7">C A7 Dm G7</button>
           <button type="button" class="preset-btn" data-preset="E A B7">E A B7</button>
         </div>
+
+        <div class="saved">
+          <div class="row row-wrap">
+            <button type="button" class="btn btn-quiet" id="prog-save" data-i18n="saved.save">Save on this device</button>
+            <p class="hint" data-i18n="saved.onlyhere">Saved on this device only. Nothing is uploaded and nothing is sent anywhere.</p>
+          </div>
+          <div class="presets" id="prog-saved-list" aria-label="Sequences saved on this device" data-i18n-attr="aria-label:saved.list"></div>
+          <p class="hint" id="prog-saved-note" role="status" hidden></p>
+        </div>
         <p class="error-text" id="prog-error" role="alert" hidden></p>
         <div class="prog-list" id="prog-list" aria-label="The progression" data-i18n-attr="aria-label:prog.list"></div>
 
@@ -352,6 +361,15 @@
                  spellcheck="false" placeholder="C Am F G" aria-describedby="sing-chords-hint">
         </label>
         <p class="hint" id="sing-chords-hint" data-i18n="sing.chordshint">Chord names, separated by spaces. A bare letter is the major chord, so C A F G works too.</p>
+
+        <div class="saved">
+          <div class="row row-wrap">
+            <button type="button" class="btn btn-quiet" id="sing-save" data-i18n="saved.save">Save on this device</button>
+            <p class="hint" data-i18n="saved.onlyhere">Saved on this device only. Nothing is uploaded and nothing is sent anywhere.</p>
+          </div>
+          <div class="presets" id="sing-saved-list" aria-label="Sequences saved on this device" data-i18n-attr="aria-label:saved.list"></div>
+          <p class="hint" id="sing-saved-note" role="status" hidden></p>
+        </div>
 
         <div class="row row-wrap">
           <label class="field">

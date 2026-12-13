@@ -579,6 +579,26 @@ body {
 }
 .preset-btn:hover { color: var(--text); border-color: var(--text-faint); }
 
+/* Saved on the device. The delete sits flush against its entry so the pair reads as one chip,
+   and both halves keep the 44px touch target a thumb needs. Logical radii, because the whole
+   row flips in Hebrew and Arabic. */
+.saved { display: flex; flex-direction: column; gap: var(--space-2); }
+.saved-item { display: inline-flex; align-items: stretch; }
+.saved-item .saved-open {
+  border-start-end-radius: 0; border-end-end-radius: 0; border-inline-end: 0;
+  max-width: 14em; overflow: hidden; text-overflow: ellipsis;
+}
+.saved-del {
+  font: inherit; font-size: 15px; line-height: 1;
+  min-width: 40px; min-height: 44px; padding: 0 var(--space-2);
+  background: var(--surface-2); color: var(--text-faint);
+  border: 1px solid var(--border); border-start-start-radius: 0; border-end-start-radius: 0;
+  border-start-end-radius: 999px; border-end-end-radius: 999px;
+  cursor: pointer; touch-action: manipulation;
+  transition: color var(--fast) var(--ease), border-color var(--fast) var(--ease);
+}
+.saved-del:hover { color: var(--text); border-color: var(--text-faint); }
+
 .prog-list { display: flex; flex-wrap: wrap; gap: var(--space-2); min-height: 32px; }
 .prog-chip {
   font-size: 14px; font-weight: 500;

@@ -24,6 +24,15 @@ export const LANGUAGES = [
 ];
 
 export const CATALOGUE = { en: {
+  // sequences saved on the device
+  'saved.save': 'Save on this device',
+  'saved.onlyhere': 'Saved on this device only. Nothing is uploaded and nothing is sent anywhere.',
+  'saved.list': 'Sequences saved on this device',
+  'saved.none': 'Nothing saved yet.',
+  'saved.done': 'Saved on this device.',
+  'saved.nothing': 'Type some chords first, then save.',
+  'saved.load': 'Load {text}',
+  'saved.remove': 'Remove {text}',
   // nav and shell
   'nav.tuner': 'Tuner',
   'nav.metronome': 'Metro',
@@ -279,6 +288,14 @@ export const CATALOGUE = { en: {
   'sing.unknown': 'No chord called "{text}".',
   'sing.empty': 'Type at least one chord.',
 }, he: {
+  "saved.save": "שמירה במכשיר",
+  "saved.onlyhere": "נשמר במכשיר הזה בלבד. שום דבר לא עולה לשרת ולא נשלח לשום מקום.",
+  "saved.list": "רצפים ששמורים במכשיר",
+  "saved.none": "עדיין לא נשמר כלום.",
+  "saved.done": "נשמר במכשיר.",
+  "saved.nothing": "קודם צריך לכתוב אקורדים, ואז לשמור.",
+  "saved.load": "טעינת {text}",
+  "saved.remove": "מחיקת {text}",
   "sing.title": "פיתוח קול",
   "sing.room": "מקשיב לחדר. שקט לרגע.",
   "sing.noisy": "החדר רועש. מקום שקט יותר, או קרוב יותר למיקרופון, ייקרא טוב יותר.",

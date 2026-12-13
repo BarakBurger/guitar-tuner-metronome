@@ -8,6 +8,7 @@
 import { t as tr } from './i18n.js';
 import { ensureAudio, audioCtx, createBus, killBus, blip } from './audio.js';
 import { parseChordName, chordDiagram } from './chords.js';
+import { initSavedList } from './saved.js';
 import { CHORD_TYPES, chordShape, shapeNotes, noteName, midiToFreq } from './theory.js';
 
 const STANDARD = [40, 45, 50, 55, 59, 64];
@@ -219,11 +220,39 @@ export function initChanges(root, getA4) {
     });
   });
 
+  // What a player saves is the exercise, not just the chords: the same progression at 70 over
+  // two bars and at 140 over one are two different things to practise, so the tempo and the
+  // bar count go in with the text and come back with it.
+  const savedList = initSavedList({
+    slot: 'prog',
+    saveBtn: $('#prog-save'),
+    listEl: $('#prog-saved-list'),
+    noteEl: $('#prog-saved-note'),
+    collect: () => ({
+      text: input.value,
+      bpm: Number(bpmSlider.value),
+      bars: Number(barsSel.value),
+      click: clickBox.checked,
+      strum: strumBox.checked,
+    }),
+    apply: (row) => {
+      if (playing) stop();
+      input.value = row.text;
+      if (row.bars) barsSel.value = String(row.bars);
+      if (typeof row.click === 'boolean') clickBox.checked = row.click;
+      if (typeof row.strum === 'boolean') strumBox.checked = row.strum;
+      read();
+      if (row.bpm) setBpm(Number(row.bpm));
+    },
+    describe: (row) => (row.bpm ? `${row.text} \u00B7 ${row.bpm}` : row.text),
+  });
+
   read();
 
   function retranslate() {
     playBtn.textContent = tr(playing ? 'prog.stop' : 'prog.play');
     if (!playing) countEl.textContent = '';
+    savedList.retranslate();
   }
 
   return { stop: () => { if (playing) stop(); }, retranslate };

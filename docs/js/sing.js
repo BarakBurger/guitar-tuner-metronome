@@ -17,6 +17,7 @@
 import { t as tr } from './i18n.js';
 import { ensureAudio, audioCtx, createBus, killBus, blip } from './audio.js';
 import { parseChordName } from './chords.js';
+import { initSavedList } from './saved.js';
 import { CHORD_TYPES, midiToFreq, freqToMidiFloat, noteLabel } from './theory.js';
 import { autoCorrelate } from './tuner.js';
 
@@ -507,9 +508,35 @@ export function initSing(root, getA4) {
   skipBtn.disabled = true;
   verdict.textContent = tr('sing.press');
 
+  // The note being sung and the range it is placed in are part of the exercise, so they are
+  // saved with the chords. Loading one stops a run in progress, because a score that spans two
+  // different programmes means nothing.
+  const savedList = initSavedList({
+    slot: 'sing',
+    saveBtn: $('#sing-save'),
+    listEl: $('#sing-saved-list'),
+    noteEl: $('#sing-saved-note'),
+    collect: () => ({
+      text: input.value,
+      degree: degreeSel.value,
+      voice: voiceSel.value,
+      anyOctave: anyOct.checked,
+    }),
+    apply: (row) => {
+      if (stream || timers.size) stop();
+      errorEl.hidden = true;
+      input.value = row.text;
+      if (row.degree) degreeSel.value = row.degree;
+      if (row.voice) voiceSel.value = row.voice;
+      if (typeof row.anyOctave === 'boolean') anyOct.checked = row.anyOctave;
+    },
+    describe: (row) => row.text,
+  });
+
   function retranslate() {
     fillSelects();
     if (phase === 'idle') verdict.textContent = tr('sing.press');
+    savedList.retranslate();
   }
 
   return { stop: () => { if (stream || timers.size) stop(); }, retranslate };
