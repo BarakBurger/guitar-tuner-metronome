@@ -89,10 +89,25 @@ export const CHORD_TYPES = [
   { id: 'maj7', labelKey: 'type.maj7', suffix: 'maj7',  intervals: [0, 4, 7, 11] },
   { id: 'min7', labelKey: 'type.min7', suffix: 'm7',    intervals: [0, 3, 7, 10] },
   { id: 'sus4', labelKey: 'type.sus4', suffix: 'sus4',  intervals: [0, 5, 7] },
+  { id: 'sus2', labelKey: 'type.sus2', suffix: 'sus2',  intervals: [0, 2, 7] },
+  { id: 'maj6', labelKey: 'type.maj6', suffix: '6',     intervals: [0, 4, 7, 9] },
+  { id: 'min6', labelKey: 'type.min6', suffix: 'm6',    intervals: [0, 3, 7, 9] },
+  { id: 'add9', labelKey: 'type.add9', suffix: 'add9',  intervals: [0, 2, 4, 7] },
+  { id: 'dom9', labelKey: 'type.dom9', suffix: '9',     intervals: [0, 2, 4, 7, 10] },
+  { id: 'maj9', labelKey: 'type.maj9', suffix: 'maj9',  intervals: [0, 2, 4, 7, 11] },
+  { id: 'min9', labelKey: 'type.min9', suffix: 'm9',    intervals: [0, 2, 3, 7, 10] },
+  { id: 'dom13', labelKey: 'type.dom13', suffix: '13',  intervals: [0, 2, 4, 7, 9, 10] },
 ];
 
 // Movable shapes, written as frets relative to the barre. null means the string is not played.
 // Index 0 is the lowest string.
+//
+// These were not copied from memory, they were derived. With the barre at fret f, the interval
+// each string sounds above the root is fixed by the tuning:
+//   E form, root on string 6:  [r6, 5+r5, 10+r4, 3+r3, 7+r2, r1]  (mod 12)
+//   A form, root on string 5:  [r5, 5+r4, 10+r3, 2+r2, 7+r1]      (mod 12)
+// `npm run check:chords` walks every root and type and fails if a shape sounds anything the
+// chord does not contain, or leaves out a note it does, so a wrong fingering cannot ship.
 const MOVABLE = {
   maj:  { E: [0, 2, 2, 1, 0, 0],    A: [null, 0, 2, 2, 2, 0] },
   min:  { E: [0, 2, 2, 0, 0, 0],    A: [null, 0, 2, 2, 1, 0] },
@@ -100,6 +115,16 @@ const MOVABLE = {
   maj7: { E: [0, 2, 1, 1, 0, 0],    A: [null, 0, 2, 1, 2, 0] },
   min7: { E: [0, 2, 0, 0, 0, 0],    A: [null, 0, 2, 0, 1, 0] },
   sus4: { E: [0, 2, 2, 2, 0, 0],    A: [null, 0, 2, 2, 3, 0] },
+  sus2: { E: [0, 2, 4, 4, 0, 0],    A: [null, 0, 2, 2, 0, 0] },
+  maj6: { E: [0, 2, 2, 1, 2, 0],    A: [null, 0, 2, 2, 2, 2] },
+  min6: { E: [0, 2, 2, 0, 2, 0],    A: [null, 0, 2, 2, 1, 2] },
+  add9: { E: [0, 2, 2, 1, 0, 2],    A: [null, 0, 2, 4, 2, 0] },
+  dom9: { E: [0, 2, 0, 1, 0, 2],    A: [null, 0, 2, 4, 2, 3] },
+  maj9: { E: [0, 2, 1, 1, 0, 2],    A: [null, 0, 2, 4, 2, 4] },
+  min9: { E: [0, 2, 0, 0, 0, 2],    A: [null, 0, 2, 4, 1, 3] },
+  // A 13 leaves out the 9th in the E form and the 5th in the A form. Both are the usual
+  // omissions: six notes do not fit under six strings with a hand on them.
+  dom13: { E: [0, 2, 0, 1, 2, 2],   A: [null, 0, 2, 0, 2, 2] },
 };
 
 // Open shapes people actually play, as absolute frets. These beat the movable form when present.
@@ -129,6 +154,10 @@ const OPEN = {
   'A-sus4': [null, 0, 2, 2, 3, 0],
   'D-sus4': [null, null, 0, 2, 3, 3],
   'E-sus4': [0, 2, 2, 2, 0, 0],
+  'D-sus2': [null, null, 0, 2, 3, 0],
+  'A-sus2': [null, 0, 2, 2, 0, 0],
+  'C-add9': [null, 3, 2, 0, 3, 3],
+  'G-maj6': [3, 2, 0, 0, 0, 0],
 };
 
 const STANDARD = [40, 45, 50, 55, 59, 64];
@@ -138,7 +167,48 @@ const STANDARD = [40, 45, 50, 55, 59, 64];
  * Returns { frets, baseFret, barre } where frets are absolute and baseFret is the
  * lowest fret the diagram should start on.
  */
-export function chordShape(rootPc, typeId) {
+/**
+ * Put a different note in the bass, for a slash chord like C/G.
+ *
+ * The bass has to be the lowest note that sounds, so whichever string carries it, every string
+ * below it is muted. Candidates are scored by how far the fret sits from the hand's position,
+ * not by how low the string is: G/B wants B on the A string at the second fret, not on the low
+ * E at the seventh, and the distance is what tells those two apart.
+ */
+function withBass(shape, bassPc) {
+  let best = null;
+  for (let s = 0; s < 3; s++) {
+    for (let f = 0; f <= 12; f++) {
+      if ((STANDARD[s] + f) % 12 !== bassPc) continue;
+      const cost = Math.abs(f - shape.baseFret) + s * 0.5;
+      if (!best || cost < best.cost) best = { s, f, cost };
+    }
+  }
+  if (!best) return shape;
+
+  const frets = shape.frets.map((x, i) => (i < best.s ? null : x));
+  frets[best.s] = best.f;
+  const played = frets.filter((f) => f !== null && f > 0);
+  const min = played.length ? Math.min(...played) : 1;
+  // A barre drawn at a fret that is now muted underneath would be a lie about the hand.
+  const barre = shape.barre && best.s <= shape.barre.from
+    ? shape.barre
+    : (shape.barre ? { ...shape.barre, from: Math.max(shape.barre.from, best.s + 1) } : null);
+  return {
+    frets,
+    baseFret: min > 4 ? min : 1,
+    barre: barre && barre.from <= barre.to ? barre : null,
+    bass: bassPc,
+  };
+}
+
+export function chordShape(rootPc, typeId, bassPc = null) {
+  const shape = baseShape(rootPc, typeId);
+  if (bassPc === null || bassPc === rootPc) return shape;
+  return withBass(shape, bassPc);
+}
+
+function baseShape(rootPc, typeId) {
   const openKey = `${NOTES[rootPc].replace('♯', '#')}-${typeId}`
     .replace('C#', 'Cs').replace('D#', 'Ds').replace('F#', 'Fs')
     .replace('G#', 'Gs').replace('A#', 'As');

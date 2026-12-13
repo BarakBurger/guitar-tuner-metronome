@@ -23,6 +23,27 @@ import { autoCorrelate } from './tuner.js';
 const BUF = 2048;
 const HISTORY = 5;
 
+// Keeping the room out. A tuner is held against a loud string a few centimetres away; this
+// screen is a phone on a table in a room with an air conditioner, a fridge, traffic, or someone
+// drilling. Four separate filters, because no single one of them is enough:
+//
+//   1. A band pass before anything else. Singing lives between about 80Hz and 1.1kHz, and
+//      rumble below it is most of what a compressor, a lorry or a washing machine puts out.
+//   2. A noise floor measured in the actual room at the start, rather than a constant guessed
+//      here. Anything that does not stand clearly above it is not a voice.
+//   3. A periodicity test. A sung note is strongly periodic and broadband noise is not, which
+//      is the one measurement that separates a voice from a drill at the same loudness.
+//   4. A stability test. A voice holds a pitch for a moment; noise jumps about, so a reading
+//      only counts once several frames in a row agree.
+const BAND_LOW_HZ = 80;        // below this is rumble, not singing
+const BAND_HIGH_HZ = 1100;     // above this is hiss and harmonics
+const CAL_MS = 1200;           // how long the room is measured for before the first note
+const NOISE_MULT = 3.5;        // a voice has to be this much louder than the room
+const FLOOR_MIN = 0.012;       // and never below this, however quiet the room is
+const ROOM_LOUD = 0.05;        // above this the room is worth complaining about
+const CONFIDENCE_MIN = 0.7;    // how periodic a reading has to be to be a voice
+const STABLE_CENTS = 90;       // how close the recent frames must agree
+
 const TOLERANCE = 25;   // cents. Inside this counts as the note.
 const HOLD_MS = 700;    // and it has to stay inside it for this long.
 const PLAY_MS = 1800;   // how long the reference sounds before the listening starts.
@@ -119,6 +140,8 @@ export function initSing(root, getA4) {
   let raf = null;
   let buffer = new Float32Array(BUF);
   let bus = null;
+  let noiseFloor = FLOOR_MIN;
+  const roomSamples = [];
 
   const history = [];
   let steps = [];
@@ -306,22 +329,48 @@ export function initSing(root, getA4) {
     if (now - holdSince >= HOLD_MS) land(cents);
   }
 
+  function rms() {
+    let sum = 0;
+    for (let i = 0; i < buffer.length; i++) sum += buffer[i] * buffer[i];
+    return Math.sqrt(sum / buffer.length);
+  }
+
+  function ignore() {
+    holdSince = null;
+    history.length = 0;
+    meter.dataset.live = 'false';
+    heardEl.textContent = '';
+  }
+
   function loop() {
     raf = requestAnimationFrame(loop);
-    if (phase !== 'listening' || !analyser) return;
+    if (!analyser) return;
+
+    if (phase === 'calibrating') {
+      analyser.getFloatTimeDomainData(buffer);
+      roomSamples.push(rms());
+      return;
+    }
+    if (phase !== 'listening') return;
 
     analyser.getFloatTimeDomainData(buffer);
     const result = autoCorrelate(buffer, ctx.sampleRate);
-    if (!result) {
-      holdSince = null;
-      if (history.length) history.length = 0;
-      meter.dataset.live = 'false';
-      heardEl.textContent = '';
+
+    // Not a voice: too quiet for this room, or not periodic enough to be one.
+    if (!result || result.rms < noiseFloor || result.confidence < CONFIDENCE_MIN) {
+      ignore();
       return;
     }
+
     history.push(result.freq);
     if (history.length > HISTORY) history.shift();
-    if (history.length >= 3) render(median(history));
+    if (history.length < 3) return;
+
+    // Noise that survives the gates still wanders. A voice does not.
+    const spread = 1200 * Math.log2(Math.max(...history) / Math.min(...history));
+    if (spread > STABLE_CENTS) { meter.dataset.live = 'false'; return; }
+
+    render(median(history));
   }
 
   async function startListening() {
@@ -341,7 +390,14 @@ export function initSing(root, getA4) {
     analyser = ctx.createAnalyser();
     analyser.fftSize = BUF * 2;
     buffer = new Float32Array(BUF);
-    ctx.createMediaStreamSource(stream).connect(analyser);
+
+    // Two gentle filters rather than one steep one: a steep filter rings, and ringing is a
+    // periodic signal, which is exactly what the pitch detector is looking for.
+    const high = ctx.createBiquadFilter();
+    high.type = 'highpass'; high.frequency.value = BAND_LOW_HZ; high.Q.value = 0.7;
+    const low = ctx.createBiquadFilter();
+    low.type = 'lowpass'; low.frequency.value = BAND_HIGH_HZ; low.Q.value = 0.7;
+    ctx.createMediaStreamSource(stream).connect(high).connect(low).connect(analyser);
     loop();
     return true;
   }
@@ -383,6 +439,20 @@ export function initSing(root, getA4) {
     toggle.dataset.on = 'true';
     againBtn.disabled = false;
     skipBtn.disabled = false;
+
+    // Listen to the room first, with nobody singing, and set the gate from what is actually
+    // there. A constant picked on this machine would be wrong in every other room.
+    phase = 'calibrating';
+    roomSamples.length = 0;
+    verdict.textContent = tr('sing.room');
+    await new Promise((r) => later(r, CAL_MS));
+    if (phase !== 'calibrating') return;   // stopped while we were measuring
+    const room = roomSamples.length ? median(roomSamples) : 0;
+    noiseFloor = Math.max(FLOOR_MIN, room * NOISE_MULT);
+    if (room > ROOM_LOUD) {
+      errorEl.hidden = false;
+      errorEl.textContent = tr('sing.noisy');
+    }
     beginStep();
   }
 

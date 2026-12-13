@@ -54,13 +54,16 @@ export function initChanges(root, getA4) {
   let bus = null;
 
   function shapeFor(chord) {
-    return chordShape(chord.pc, chord.typeId);
+    return chordShape(chord.pc, chord.typeId, chord.bassPc);
   }
 
   function label(chord) {
     const type = CHORD_TYPES.find((t) => t.id === chord.typeId);
     const flats = /b/.test(chord.text.slice(1, 2));
-    return noteName(chord.pc, flats) + type.suffix;
+    const name = noteName(chord.pc, flats) + type.suffix;
+    return chord.bassPc === null || chord.bassPc === undefined || chord.bassPc === chord.pc
+      ? name
+      : `${name}/${noteName(chord.bassPc, flats)}`;
   }
 
   function paintSlot(nameEl, diagramEl, chord) {

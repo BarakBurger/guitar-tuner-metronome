@@ -73,29 +73,57 @@ export function chordDiagram(shape) {
   return svg;
 }
 
-// "Cmaj7", "F#m", "Bb7", "Asus4", "g". Returns { pc, typeId } or null.
+const LETTER = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
+
+/** "C", "F#", "Bb" into a pitch class. Null for anything else. */
+function noteToPc(text) {
+  const m = text.trim().match(/^([A-Ga-g])\s*([#b]?)$/);
+  if (!m) return null;
+  const shift = m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0;
+  return ((LETTER[m[1].toLowerCase()] + shift) % 12 + 12) % 12;
+}
+
+// "Cmaj7", "F#m", "Bb7", "Asus4", "Cadd9", "G13", "C/G", "g".
+// Returns { pc, typeId, bassPc } or null. bassPc is null unless a slash was written.
 export function parseChordName(text) {
   const clean = text.trim().replace(/\u266F/g, '#').replace(/\u266D/g, 'b');
-  const m = clean.match(/^([A-Ga-g])\s*([#b]?)\s*(.*)$/);
+
+  // A slash chord is the chord, then the note that goes in the bass.
+  const parts = clean.split('/');
+  if (parts.length > 2) return null;
+  let bassPc = null;
+  if (parts.length === 2) {
+    bassPc = noteToPc(parts[1]);
+    if (bassPc === null) return null;
+  }
+
+  const m = parts[0].match(/^([A-Ga-g])\s*([#b]?)\s*(.*)$/);
   if (!m) return null;
 
-  const base = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 }[m[1].toLowerCase()];
   const shift = m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0;
-  const pc = ((base + shift) % 12 + 12) % 12;
+  const pc = ((LETTER[m[1].toLowerCase()] + shift) % 12 + 12) % 12;
 
-  // Longest suffix first, so "maj7" is not read as "maj" and "min7" not as "min".
+  // Longest suffix first, so "maj7" is not read as "maj" and "min7" not as "min". The same
+  // sort is why "maj9" is not read as "m" plus the rest, and why "add9" beats "a".
   const suffix = m[3].replace(/\s+/g, '').toLowerCase();
   const table = [
     ['maj7', 'maj7'], ['ma7', 'maj7'], ['m7', 'min7'], ['min7', 'min7'], ['-7', 'min7'],
-    ['sus4', 'sus4'], ['sus', 'sus4'],
+    ['sus4', 'sus4'], ['sus2', 'sus2'], ['sus', 'sus4'],
     ['dom7', 'dom7'], ['7', 'dom7'],
+    ['add9', 'add9'], ['add2', 'add9'],
+    ['maj9', 'maj9'], ['ma9', 'maj9'],
+    ['min9', 'min9'], ['m9', 'min9'], ['-9', 'min9'],
+    ['9', 'dom9'],
+    ['6', 'maj6'], ['maj6', 'maj6'],
+    ['m6', 'min6'], ['min6', 'min6'], ['-6', 'min6'],
+    ['13', 'dom13'],
     ['maj', 'maj'], ['major', 'maj'],
     ['min', 'min'], ['minor', 'min'], ['m', 'min'], ['-', 'min'],
     ['', 'maj'],
   ];
   // Check the specific spellings before the one letter ones.
   for (const [written, id] of table.sort((a, b) => b[0].length - a[0].length)) {
-    if (suffix === written) return { pc, typeId: id };
+    if (suffix === written) return { pc, typeId: id, bassPc };
   }
   return null;
 }
@@ -123,11 +151,14 @@ export function initChords(root, getA4) {
   let shape = null;
   let bus = null;
   let useFlats = false;   // a player who types Bb should be shown B flat, not A sharp
+  // Only the search box can set a slash bass, because the two dropdowns have nowhere to say it.
+  // Touching either dropdown therefore clears it, or C/G would quietly become Dm/G.
+  let bassPc = null;
 
   function render() {
     const pc = Number(rootSel.value);
     const type = CHORD_TYPES.find((t) => t.id === typeSel.value);
-    shape = chordShape(pc, type.id);
+    shape = chordShape(pc, type.id, bassPc);
 
     stage.innerHTML = '';
     const svg = chordDiagram(shape);
@@ -135,8 +166,14 @@ export function initChords(root, getA4) {
     svg.setAttribute('aria-label', tr('chord.diagram', { name: noteName(pc, useFlats) + type.suffix, frets: fingering }));
     stage.appendChild(svg);
 
-    nameEl.textContent = `${noteName(pc, useFlats)} ${tr(type.labelKey).toLowerCase()}`;
-    notesEl.textContent = chordTones(pc, type.id, useFlats).join('  ');
+    const plain = `${noteName(pc, useFlats)} ${tr(type.labelKey).toLowerCase()}`;
+    nameEl.textContent = bassPc === null || bassPc === pc
+      ? plain
+      : tr('chord.overbass', { chord: plain, bass: noteName(bassPc, useFlats) });
+    const tones = chordTones(pc, type.id, useFlats);
+    notesEl.textContent = bassPc === null || bassPc === pc
+      ? tones.join('  ')
+      : `${noteName(bassPc, useFlats)}  ${tones.join('  ')}`;
   }
 
   playBtn.addEventListener('click', () => {
@@ -151,8 +188,9 @@ export function initChords(root, getA4) {
     });
   });
 
-  rootSel.addEventListener('change', () => { search.value = ''; searchNote.hidden = true; useFlats = false; render(); });
-  typeSel.addEventListener('change', () => { search.value = ''; searchNote.hidden = true; useFlats = false; render(); });
+  const fromDropdown = () => { search.value = ''; searchNote.hidden = true; useFlats = false; bassPc = null; render(); };
+  rootSel.addEventListener('change', fromDropdown);
+  typeSel.addEventListener('change', fromDropdown);
 
   const search = root.querySelector('#chord-search');
   const searchNote = root.querySelector('#chord-search-miss');
@@ -167,6 +205,7 @@ export function initChords(root, getA4) {
     }
     searchNote.hidden = true;
     useFlats = /b/.test(text.slice(1, 2));
+    bassPc = hit.bassPc;
     rootSel.value = String(hit.pc);
     typeSel.value = hit.typeId;
     render();
