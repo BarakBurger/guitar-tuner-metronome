@@ -117,6 +117,10 @@ export function parseChordName(text) {
     ['6', 'maj6'], ['maj6', 'maj6'],
     ['m6', 'min6'], ['min6', 'min6'], ['-6', 'min6'],
     ['13', 'dom13'],
+    // Lead sheet shorthand. On a chart a suspension is written as the interval alone, so E4 is
+    // Esus4 and A2 is Asus2. It is how the chords in a worship or pop chart are actually
+    // spelled, and it has to be read before the single letter qualities below.
+    ['4', 'sus4'], ['2', 'sus2'],
     ['maj', 'maj'], ['major', 'maj'],
     ['min', 'min'], ['minor', 'min'], ['m', 'min'], ['-', 'min'],
     ['', 'maj'],

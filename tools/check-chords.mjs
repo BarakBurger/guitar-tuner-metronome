@@ -84,7 +84,34 @@ const SPELLINGS = [
   ['Csus4', 'sus4'], ['Csus', 'sus4'], ['Csus2', 'sus2'], ['C6', 'maj6'], ['Cm6', 'min6'],
   ['Cadd9', 'add9'], ['Cadd2', 'add9'], ['C9', 'dom9'], ['Cmaj9', 'maj9'], ['Cm9', 'min9'],
   ['C13', 'dom13'], ['F#m', 'min'], ['Bb7', 'dom7'],
+  // Lead sheet shorthand: the suspension written as the interval on its own.
+  ['E4', 'sus4'], ['A4', 'sus4'], ['D4', 'sus4'], ['A2', 'sus2'], ['E2', 'sus2'],
 ];
+
+// The shorthand has to work on every root, not just the two that came up, sharps and flats
+// included, and it has to give the same chord as spelling it out in full.
+for (const letter of ['A', 'B', 'C', 'D', 'E', 'F', 'G']) {
+  for (const accidental of ['', '#', 'b']) {
+    const root = letter + accidental;
+    for (const [short, long, want] of [['4', 'sus4', 'sus4'], ['2', 'sus2', 'sus2']]) {
+      const a = parseChordName(root + short);
+      const b = parseChordName(root + long);
+      if (!a) fails.push(`${root}${short}: will not parse`);
+      else if (a.typeId !== want) fails.push(`${root}${short}: read as ${a.typeId}, expected ${want}`);
+      else if (!b || a.pc !== b.pc || a.typeId !== b.typeId) {
+        fails.push(`${root}${short} and ${root}${long} disagree`);
+      }
+      count += 1;
+    }
+  }
+}
+
+// A real chart Barak typed in, every token of it, so the whole line has to read.
+const PROGRESSION = 'A | A/C# | F#m F#m/E | D E4 | E | A | A';
+for (const token of PROGRESSION.split(/[\s|]+/).filter(Boolean)) {
+  if (!parseChordName(token)) fails.push(`progression token ${token}: will not parse`);
+  count += 1;
+}
 for (const [text, want] of SPELLINGS) {
   const hit = parseChordName(text);
   if (!hit) fails.push(`${text}: will not parse`);
