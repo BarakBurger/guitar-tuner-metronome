@@ -1,7 +1,7 @@
 Answers to all seven points, also added to App Review Information, Notes.
 
 1. SCREEN RECORDING
-Attached. Recorded on an iPhone 17 Pro Max on the latest iOS, from app launch, showing the tuner reading a played string, the metronome running, a riff playing while the tablature scrolls, the interval trainer and the chord book. There is no registration, login or account deletion flow, because the app has no accounts and no server, no user-generated content anyone can see, and nothing paid, so none of those flows appear.
+Attached. Recorded on an iPhone 17 Pro Max on the latest iOS, from app launch, showing the tuner reading a played string, the metronome running, the riff trainer with an exercise and its tablature, the interval trainer and the chord book. There is no registration, login or account deletion flow, because the app has no accounts and no server, no user-generated content anyone can see, and nothing paid, so none of those flows appear.
 
 2. PURPOSE AND AUDIENCE
 A free practice toolkit for people learning guitar or bass. A learner normally juggles three or four apps to practise, most ad supported or on subscription. This one puts five tools in one place, free, no ads, no account, no network use: a chromatic tuner with a reference drone, a metronome with subdivisions and tap tempo, a riff player that scrolls tablature while sounding each note, an ear trainer and a chord book. Audience: beginner to intermediate guitar and bass players, and teachers.

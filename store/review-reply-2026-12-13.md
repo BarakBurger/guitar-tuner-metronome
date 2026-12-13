@@ -10,8 +10,9 @@ report. The same text goes in the reply box and in App Review Information, Notes
 ## 1. Screen recording
 
 Attached. Recorded on an iPhone 17 Pro Max running the current iOS, starting from app launch.
-It shows the tuner reading a played string, the metronome running, a practice riff playing with
-the tab scrolling, the interval trainer, and the chord book.
+It shows the tuner reading a played string, the metronome running, the riff trainer with an
+exercise chosen and its tablature on screen, the interval trainer answering a question, and the
+chord book. Note: the riff is not played in the recording, so the text says only what is there.
 
 There is no account registration, no login and no account deletion flow in this app, because the
 app has no accounts and no server. There is no user-generated content that any other person can
