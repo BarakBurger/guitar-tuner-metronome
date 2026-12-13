@@ -5,6 +5,7 @@ import { initMetronome } from './metronome.js';
 import { initDrone } from './drone.js';
 import { initEar } from './ear.js';
 import { initChords } from './chords.js';
+import { initSing } from './sing.js';
 import { initRiffs } from './riffs.js';
 import { initChanges } from './changes.js';
 import { LANGUAGES, t as tr, language, setLanguage, translateDom } from './i18n.js';
@@ -68,13 +69,13 @@ buildNav();
 const tools = {};
 let firstPaint = true;
 
-// Which page each tool's controls sit on. The drone shares the tuner page and the chord
-// change trainer shares the riffs page.
+// Which page each tool's controls sit on. The drone shares the tuner page, the chord change
+// trainer shares the riffs page, and the singing trainer shares the chord book page.
 const PAGE_OF = {
   tuner: 'tuner', drone: 'tuner',
   metronome: 'metronome',
   riffs: 'riffs', changes: 'riffs',
-  ear: 'ear', chords: 'chords',
+  ear: 'ear', chords: 'chords', sing: 'chords',
 };
 
 function show(id, { focus = true } = {}) {
@@ -127,6 +128,7 @@ tools.riffs = initRiffs(main, getA4);
 tools.changes = initChanges(main, getA4);   // its card lives inside the riffs page
 tools.ear = initEar(main, getA4);
 tools.chords = initChords(main, getA4);
+tools.sing = initSing(main, getA4);   // its card lives inside the chord book page
 
 translateDom();
 routeFromHash();

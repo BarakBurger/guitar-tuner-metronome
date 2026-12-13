@@ -341,6 +341,61 @@
         </div>
         <p class="hint" data-i18n="chord.hint">Fingerings are the common open and barre shapes. An x means do not play that string, an o means play it open.</p>
       </div>
+
+      <div class="card">
+        <h2 class="card-title" data-i18n="sing.title">Sing the note</h2>
+        <p class="lede" data-i18n="sing.lede">Type the chords you want to work on. One note out of each chord is played, then it listens and tells you how far off your voice is.</p>
+
+        <label class="field">
+          <span class="field-label" data-i18n="sing.chords">Chords</span>
+          <input type="text" id="sing-chords" class="input" value="C Am F G" autocomplete="off"
+                 spellcheck="false" placeholder="C Am F G" aria-describedby="sing-chords-hint">
+        </label>
+        <p class="hint" id="sing-chords-hint" data-i18n="sing.chordshint">Chord names, separated by spaces. A bare letter is the major chord, so C A F G works too.</p>
+
+        <div class="row row-wrap">
+          <label class="field">
+            <span class="field-label" data-i18n="sing.which">Note to sing</span>
+            <select id="sing-degree" class="select"></select>
+          </label>
+          <label class="field">
+            <span class="field-label" data-i18n="sing.range">Your range</span>
+            <select id="sing-voice" class="select"></select>
+          </label>
+        </div>
+
+        <label class="check">
+          <input type="checkbox" id="sing-anyoctave" checked>
+          <span data-i18n="sing.anyoctave">Any octave counts</span>
+        </label>
+
+        <div class="readout" id="sing-readout" data-idle="true">
+          <p class="readout-note" id="sing-target" aria-hidden="true">&mdash;</p>
+          <p class="readout-freq num" id="sing-heard" aria-hidden="true"></p>
+        </div>
+
+        <div class="meter" id="sing-meter" role="img" aria-label="How far your voice is from the note" data-i18n-attr="aria-label:sing.meter">
+          <div class="meter-scale">
+            <span class="tick tick-edge"></span><span class="tick"></span>
+            <span class="tick tick-center"></span>
+            <span class="tick"></span><span class="tick tick-edge"></span>
+          </div>
+          <div class="meter-needle" id="sing-needle"></div>
+          <div class="meter-labels"><span>&minus;50</span><span data-i18n="tuner.cents">cents</span><span>+50</span></div>
+        </div>
+
+        <p class="verdict" id="sing-verdict" aria-live="polite" data-i18n="sing.press">Press Start, listen to the note, then sing it back.</p>
+
+        <div class="row row-center">
+          <button type="button" class="btn btn-primary" id="sing-toggle" data-i18n="sing.start">Start</button>
+          <button type="button" class="btn btn-quiet" id="sing-again" data-i18n="sing.again">Play it again</button>
+          <button type="button" class="btn btn-quiet" id="sing-skip" data-i18n="sing.skip">Skip</button>
+        </div>
+
+        <p class="hint" id="sing-score" aria-live="polite"></p>
+        <p class="error-text" id="sing-error" role="alert" hidden></p>
+        <p class="hint" data-i18n="tuner.privacy">The microphone is read on your device and never leaves it. Nothing is recorded, stored or sent anywhere.</p>
+      </div>
     </section>
 
   </main>
