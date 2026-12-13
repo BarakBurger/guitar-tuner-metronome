@@ -86,6 +86,11 @@ const SPELLINGS = [
   ['C13', 'dom13'], ['F#m', 'min'], ['Bb7', 'dom7'],
   // Lead sheet shorthand: the suspension written as the interval on its own.
   ['E4', 'sus4'], ['A4', 'sus4'], ['D4', 'sus4'], ['A2', 'sus2'], ['E2', 'sus2'],
+  // Case is the whole meaning here, and getting it wrong gives a different chord rather than
+  // an error, which is the kind of wrong nobody notices.
+  ['CM7', 'maj7'], ['Cm7', 'min7'], ['CM9', 'maj9'], ['Cm9', 'min9'],
+  ['CM', 'maj'], ['Cm', 'min'], ['CM6', 'maj6'], ['Cm6', 'min6'],
+  ['C\u03947', 'maj7'], ['C^7', 'maj7'], ['F#M7', 'maj7'], ['BbM7', 'maj7'],
 ];
 
 // The shorthand has to work on every root, not just the two that came up, sharps and flats

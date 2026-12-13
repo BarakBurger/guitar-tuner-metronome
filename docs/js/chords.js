@@ -103,9 +103,21 @@ export function parseChordName(text) {
   const shift = m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0;
   const pc = ((LETTER[m[1].toLowerCase()] + shift) % 12 + 12) % 12;
 
+  const raw = m[3].replace(/\s+/g, '');
+
+  // One letter where case is the whole meaning. On a chart CM7 is a major seventh and Cm7 is a
+  // minor one, and everything below lowercases, so CM7 was silently coming out as Cm7: not a
+  // rejection the player would notice, a different chord. This has to be read before the
+  // lowercasing. The triangle is the same thing written the other common way.
+  const UPPER = {
+    'M': 'maj', 'M7': 'maj7', 'M9': 'maj9', 'M6': 'maj6',
+    '\u0394': 'maj7', '\u03947': 'maj7', '^': 'maj7', '^7': 'maj7',
+  };
+  if (UPPER[raw]) return { pc, typeId: UPPER[raw], bassPc };
+
   // Longest suffix first, so "maj7" is not read as "maj" and "min7" not as "min". The same
   // sort is why "maj9" is not read as "m" plus the rest, and why "add9" beats "a".
-  const suffix = m[3].replace(/\s+/g, '').toLowerCase();
+  const suffix = raw.toLowerCase();
   const table = [
     ['maj7', 'maj7'], ['ma7', 'maj7'], ['m7', 'min7'], ['min7', 'min7'], ['-7', 'min7'],
     ['sus4', 'sus4'], ['sus2', 'sus2'], ['sus', 'sus4'],
