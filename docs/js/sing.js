@@ -25,7 +25,7 @@ const HISTORY = 5;
 
 const TOLERANCE = 25;   // cents. Inside this counts as the note.
 const HOLD_MS = 700;    // and it has to stay inside it for this long.
-const PLAY_MS = 1400;   // how long the reference sounds before the listening starts.
+const PLAY_MS = 1800;   // how long the reference sounds before the listening starts.
 const GAP_MS = 700;     // a breath between a hit and the next chord.
 
 // The middle of each voice, as a MIDI number. The target note is dropped into whichever
@@ -183,6 +183,11 @@ export function initSing(root, getA4) {
 
   // ----------------------------------------------------------------- the run
 
+  // A note you are about to sing has to be HELD, not plucked. blip() is the app's plucked tone,
+  // right for a metronome click and a strummed chord and wrong here: measured at the master bus
+  // it is down to a twentieth of its peak within 300ms and inaudible by 600ms, so by the time
+  // the listening started the reference had been silent for most of a second. This holds its
+  // level for the whole window and only then lets go.
   function playReference() {
     const step = steps[index];
     if (!step) return;
@@ -190,9 +195,19 @@ export function initSing(root, getA4) {
     killBus(bus);
     bus = createBus();
     const c = audioCtx();
-    blip(midiToFreq(step.midi, getA4()), c.currentTime + 0.05, {
-      duration: PLAY_MS / 1000, type: 'triangle', gain: 0.22, destination: bus,
-    });
+    const t = c.currentTime + 0.03;
+    const secs = PLAY_MS / 1000;
+    const osc = c.createOscillator();
+    const env = c.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(midiToFreq(step.midi, getA4()), t);
+    env.gain.setValueAtTime(0.0001, t);
+    env.gain.exponentialRampToValueAtTime(0.3, t + 0.04);
+    env.gain.setValueAtTime(0.3, t + secs - 0.14);
+    env.gain.exponentialRampToValueAtTime(0.0001, t + secs);
+    osc.connect(env).connect(bus);
+    osc.start(t);
+    osc.stop(t + secs + 0.05);
   }
 
   function beginStep() {
