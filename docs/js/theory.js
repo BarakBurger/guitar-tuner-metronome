@@ -97,6 +97,16 @@ export const CHORD_TYPES = [
   { id: 'maj9', labelKey: 'type.maj9', suffix: 'maj9',  intervals: [0, 2, 4, 7, 11] },
   { id: 'min9', labelKey: 'type.min9', suffix: 'm9',    intervals: [0, 2, 3, 7, 10] },
   { id: 'dom13', labelKey: 'type.dom13', suffix: '13',  intervals: [0, 2, 4, 7, 9, 10] },
+  { id: 'dim', labelKey: 'type.dim', suffix: 'dim',   intervals: [0, 3, 6] },
+  { id: 'dim7', labelKey: 'type.dim7', suffix: 'dim7', intervals: [0, 3, 6, 9] },
+  { id: 'aug', labelKey: 'type.aug', suffix: 'aug',   intervals: [0, 4, 8] },
+  { id: 'm7b5', labelKey: 'type.m7b5', suffix: 'm7b5', intervals: [0, 3, 6, 10] },
+  { id: 'dom7sus4', labelKey: 'type.dom7sus4', suffix: '7sus4', intervals: [0, 5, 7, 10] },
+  // An 11 has no third: the third and the eleventh a semitone apart is the reason nobody
+  // voices both. Its A form is a plain barre, which is exactly why a barre with no third in it
+  // sounds suspended.
+  { id: 'dom11', labelKey: 'type.dom11', suffix: '11', intervals: [0, 2, 5, 7, 10] },
+  { id: 'maj69', labelKey: 'type.maj69', suffix: '6/9', intervals: [0, 2, 4, 7, 9] },
 ];
 
 // Movable shapes, written as frets relative to the barre. null means the string is not played.
@@ -125,6 +135,15 @@ const MOVABLE = {
   // A 13 leaves out the 9th in the E form and the 5th in the A form. Both are the usual
   // omissions: six notes do not fit under six strings with a hand on them.
   dom13: { E: [0, 2, 0, 1, 2, 2],   A: [null, 0, 2, 0, 2, 2] },
+  // The diminished triad has nowhere to put a note on the top two strings inside the hand, so
+  // they are muted rather than stretched for.
+  dim:  { E: [0, 1, 2, 0, null, null], A: [null, 0, 1, 2, 1, null] },
+  dim7: { E: [0, 1, 2, 0, 2, 0],    A: [null, 0, 1, 2, 1, 2] },
+  aug:  { E: [0, 3, 2, 1, 1, 0],    A: [null, 0, 3, 2, 2, 1] },
+  m7b5: { E: [0, 1, 0, 0, 3, 0],    A: [null, 0, 1, 2, 1, 3] },
+  dom7sus4: { E: [0, 2, 0, 2, 0, 0], A: [null, 0, 2, 0, 3, 0] },
+  dom11: { E: [0, 2, 0, 2, 0, 2],   A: [null, 0, 0, 0, 0, 0] },
+  maj69: { E: [0, 2, 2, 1, 2, 2],   A: [null, 0, 2, 4, 2, 2] },
 };
 
 // Open shapes people actually play, as absolute frets. These beat the movable form when present.
@@ -225,10 +244,15 @@ function baseShape(rootPc, typeId) {
   const frets = template.map((f) => (f === null ? null : f + barreFret));
   const played = frets.filter((f) => f !== null);
   const min = Math.min(...played);
+  const first = frets.findIndex((f) => f !== null);
+  const last = frets.reduce((acc, f, i) => (f !== null ? i : acc), first);
   return {
     frets,
     baseFret: min > 4 ? min : 1,
-    barre: { fret: barreFret, from: useE ? 0 : 1, to: 5 },
+    // Only as far as the strings that actually sound. A diminished triad mutes the top two,
+    // and a barre drawn under them would be telling the player to hold something they are not
+    // playing.
+    barre: { fret: barreFret, from: Math.max(first, useE ? 0 : 1), to: last },
   };
 }
 

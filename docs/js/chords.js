@@ -86,7 +86,8 @@ function noteToPc(text) {
 // "Cmaj7", "F#m", "Bb7", "Asus4", "Cadd9", "G13", "C/G", "g".
 // Returns { pc, typeId, bassPc } or null. bassPc is null unless a slash was written.
 export function parseChordName(text) {
-  const clean = text.trim().replace(/\u266F/g, '#').replace(/\u266D/g, 'b');
+  const clean = text.trim().replace(/\u266F/g, '#').replace(/\u266D/g, 'b')
+    .replace(/6\s*\/\s*9/g, '69');   // the one slash on a chart that is not a bass note
 
   // A slash chord is the chord, then the note that goes in the bass.
   const parts = clean.split('/');
@@ -133,6 +134,13 @@ export function parseChordName(text) {
     // Esus4 and A2 is Asus2. It is how the chords in a worship or pop chart are actually
     // spelled, and it has to be read before the single letter qualities below.
     ['4', 'sus4'], ['2', 'sus2'],
+    ['dim7', 'dim7'], ['o7', 'dim7'], ['\u00B07', 'dim7'],
+    ['dim', 'dim'], ['o', 'dim'], ['\u00B0', 'dim'],
+    ['aug', 'aug'], ['+', 'aug'], ['+5', 'aug'], ['aug5', 'aug'],
+    ['m7b5', 'm7b5'], ['min7b5', 'm7b5'], ['-7b5', 'm7b5'], ['\u00F8', 'm7b5'], ['\u00F87', 'm7b5'],
+    ['7sus4', 'dom7sus4'], ['7sus', 'dom7sus4'],
+    ['11', 'dom11'], ['9sus4', 'dom11'], ['9sus', 'dom11'],
+    ['69', 'maj69'],
     ['maj', 'maj'], ['major', 'maj'],
     ['min', 'min'], ['minor', 'min'], ['m', 'min'], ['-', 'min'],
     ['', 'maj'],

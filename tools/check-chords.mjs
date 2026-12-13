@@ -29,6 +29,15 @@ function pcsOf(frets) {
   return new Set(shapeNotes(frets).map((m) => ((m % 12) + 12) % 12));
 }
 
+function checkBarre(name, shape) {
+  if (!shape.barre) return;
+  const { from, to } = shape.barre;
+  if (to < from) { fails.push(`${name}: barre runs backwards`); return; }
+  for (let i = from; i <= to; i++) {
+    if (shape.frets[i] === null) fails.push(`${name}: barre covers string ${i + 1}, which is muted`);
+  }
+}
+
 function check(name, frets, wantPcs, bassPc, droppable = new Set()) {
   const got = pcsOf(frets);
   const missing = [...wantPcs].filter((p) => !got.has(p) && !droppable.has(p));
@@ -60,7 +69,9 @@ for (let pc = 0; pc < 12; pc++) {
     const name = NOTES[pc] + type.suffix;
     const want = new Set(type.intervals.map((i) => (pc + i) % 12));
     const drop = new Set(optionalFor(type.id).map((i) => (pc + i) % 12));
-    check(name, chordShape(pc, type.id).frets, want, pc, drop);
+    const shape = chordShape(pc, type.id);
+    check(name, shape.frets, want, pc, drop);
+    checkBarre(name, shape);
     count += 1;
   }
 }
@@ -91,6 +102,13 @@ const SPELLINGS = [
   ['CM7', 'maj7'], ['Cm7', 'min7'], ['CM9', 'maj9'], ['Cm9', 'min9'],
   ['CM', 'maj'], ['Cm', 'min'], ['CM6', 'maj6'], ['Cm6', 'min6'],
   ['C\u03947', 'maj7'], ['C^7', 'maj7'], ['F#M7', 'maj7'], ['BbM7', 'maj7'],
+  ['Cdim', 'dim'], ['Co', 'dim'], ['C\u00B0', 'dim'],
+  ['Cdim7', 'dim7'], ['Co7', 'dim7'], ['C\u00B07', 'dim7'],
+  ['Caug', 'aug'], ['C+', 'aug'], ['Caug5', 'aug'],
+  ['Cm7b5', 'm7b5'], ['C-7b5', 'm7b5'], ['C\u00F8', 'm7b5'], ['Cmin7b5', 'm7b5'],
+  ['C7sus4', 'dom7sus4'], ['C7sus', 'dom7sus4'],
+  ['C11', 'dom11'], ['C9sus4', 'dom11'],
+  ['C6/9', 'maj69'], ['C69', 'maj69'], ['F#6/9', 'maj69'],
 ];
 
 // The shorthand has to work on every root, not just the two that came up, sharps and flats
