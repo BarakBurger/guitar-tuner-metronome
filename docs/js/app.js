@@ -211,7 +211,7 @@ function isPublicWeb() {
 // the real store URL, so nothing else changes: the "Coming soon" pill disappears and the
 // badge starts navigating. A badge that links to a store page which does not exist yet is
 // worse than one that visibly waits, which is why they start disabled.
-const STORE_LIVE = { ios: false, android: false };
+const STORE_LIVE = { ios: true, android: false };
 
 // Visitor counting for music.cmein.com. GitHub Pages keeps no server logs, so a count has to
 // come from the page itself. This is the cmein.com GA4 property, which means the subdomain
