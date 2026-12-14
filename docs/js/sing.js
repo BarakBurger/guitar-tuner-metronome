@@ -15,6 +15,7 @@
 // the note has to stay inside the tolerance for HOLD_MS before it counts.
 
 import { t as tr } from './i18n.js';
+import { isPublicWeb } from './platform.js';
 import { ensureAudio, audioCtx, createBus, killBus, blip } from './audio.js';
 import { parseChordName } from './chords.js';
 import { initSavedList } from './saved.js';
@@ -382,7 +383,9 @@ export function initSing(root, getA4) {
       });
     } catch (err) {
       errorEl.hidden = false;
-      errorEl.textContent = tr(err && err.name === 'NotAllowedError' ? 'tuner.blocked' : 'tuner.nomic');
+      errorEl.textContent = err && err.name === 'NotAllowedError'
+        ? tr(isPublicWeb() ? 'tuner.blocked' : 'tuner.blockedapp')
+        : tr('tuner.nomic');
       return false;
     }
     const Ctor = window.AudioContext || window.webkitAudioContext;

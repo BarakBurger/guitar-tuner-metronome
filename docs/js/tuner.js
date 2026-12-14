@@ -7,6 +7,7 @@
 // reaches the needle.
 
 import { t as tr } from './i18n.js';
+import { isPublicWeb } from './platform.js';
 import { describePitch, noteLabel, TUNINGS, midiToFreq } from './theory.js';
 
 const BUF = 2048;
@@ -226,7 +227,9 @@ export function initTuner(root, getA4, setA4) {
       toggle.disabled = false;
       toggle.textContent = tr('tuner.listen');
       errorEl.hidden = false;
-      errorEl.textContent = tr(err && err.name === 'NotAllowedError' ? 'tuner.blocked' : 'tuner.nomic');
+      errorEl.textContent = err && err.name === 'NotAllowedError'
+        ? tr(isPublicWeb() ? 'tuner.blocked' : 'tuner.blockedapp')
+        : tr('tuner.nomic');
       return;
     }
 

@@ -9,6 +9,7 @@ import { initSing } from './sing.js';
 import { initRiffs } from './riffs.js';
 import { initChanges } from './changes.js';
 import { LANGUAGES, t as tr, language, setLanguage, translateDom } from './i18n.js';
+import { isPublicWeb } from './platform.js';
 
 const ICON = {
   tuner: '<path d="M12 3v12.5"/><circle cx="9" cy="18" r="3"/><path d="M12 6l7-2v11.5"/><circle cx="16" cy="15.5" r="3"/>',
@@ -189,23 +190,8 @@ const PROMPTS = [
 // whose most prominent outbound link is a commercial site is exactly what store review treats
 // as one. On the web nobody is reviewing it and it belongs there.
 //
-// This asks "is this a real web address?" rather than "is this the app?". Asking the second
-// question means trusting a signal from the native bridge, and when that signal is missing the
-// link appears in the shipped app, which is the failure that matters. Asking the first means
-// anything unrecognised stays hidden. Capacitor serves iOS from capacitor://localhost and
-// Android from https://localhost, and a dev server is http://localhost, so all three fall out.
-function isPublicWeb() {
-  try {
-    const web = location.protocol === 'https:' || location.protocol === 'http:';
-    const local = location.hostname === 'localhost'
-      || location.hostname === '127.0.0.1'
-      || location.hostname === '[::1]'
-      || location.hostname === '';
-    return web && !local;
-  } catch {
-    return false;
-  }
-}
+// isPublicWeb lives in platform.js because the tuner needs the same answer: the "allow the
+// microphone" instructions differ between a browser and an app.
 
 // Flip a store to true on the day its app is actually released. Both badges already carry
 // the real store URL, so nothing else changes: the "Coming soon" pill disappears and the
