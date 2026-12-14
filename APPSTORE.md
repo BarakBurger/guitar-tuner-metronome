@@ -101,3 +101,25 @@ So a tip to us has to be an In-App Purchase, which means StoreKit, the paid appl
 agreement and the tax and banking forms in App Store Connect. A "support us" link pointing at a
 payment page is the version that gets a build rejected. Google Play's position was not checked,
 because Apple's is the binding one if the same build ships to both.
+
+## ITMS-90725, the SDK deadline
+
+Every upload since 1.5 comes back with this warning, and it is only a warning today:
+
+> This app was built with the iOS 26.5 SDK. Starting April 2027, iOS and iPadOS apps must be
+> built with the iOS 27 SDK or later, included in Xcode 27 or later, in order to be uploaded
+> to App Store Connect or submitted for distribution.
+
+There is nothing to change in the project. It is not a build setting, a deployment target or a
+Capacitor option: the SDK is whatever the installed Xcode ships. This Mac has Xcode 26.6 and
+exactly one iOS SDK, 26.5, which is why the warning appears.
+
+The fix is to install Xcode 27 and build with it. Do that well before April 2027, because after
+that date App Store Connect stops accepting the upload rather than warning about it, and a
+release that cannot be uploaded at all is a bad day to discover a toolchain problem. Check with
+`xcodebuild -showsdks` after installing: the iOS SDK listed there is the one that goes into the
+warning.
+
+The App Store Connect API key in use for uploads is `W44Q6TH4J2` (cmein-ios-admin), issuer
+`36f34a24-6778-4897-bebe-707160b088da`, and the private key is in
+`~/.appstoreconnect/private_keys/`. That answers the open question further up this file.
