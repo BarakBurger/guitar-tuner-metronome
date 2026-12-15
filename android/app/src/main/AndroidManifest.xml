@@ -42,5 +42,12 @@
     <!-- The tuner reads the microphone in the WebView. Capacitor's bridge turns the
          WebView's permission request into this runtime permission. Nothing is recorded. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Chromium's WebView refuses to open ANY audio input device unless BOTH this and
+         RECORD_AUDIO are held: "Requires MODIFY_AUDIO_SETTINGS and RECORD_AUDIO. No audio
+         device will be available for recording". Without it getUserMedia rejects with
+         NotAllowedError even when the user has granted the microphone in device settings,
+         so the tuner, the ear trainer and the pitch trainer all fail with no way back.
+         It is a normal permission: no runtime prompt, nothing for the user to accept. -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 </manifest>
