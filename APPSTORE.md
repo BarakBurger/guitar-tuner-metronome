@@ -114,11 +114,23 @@ There is nothing to change in the project. It is not a build setting, a deployme
 Capacitor option: the SDK is whatever the installed Xcode ships. This Mac has Xcode 26.6 and
 exactly one iOS SDK, 26.5, which is why the warning appears.
 
-The fix is to install Xcode 27 and build with it. Do that well before April 2027, because after
-that date App Store Connect stops accepting the upload rather than warning about it, and a
-release that cannot be uploaded at all is a bad day to discover a toolchain problem. Check with
-`xcodebuild -showsdks` after installing: the iOS SDK listed there is the one that goes into the
-warning.
+**It is fixed by upgrading the Mac, and 1.7 is the last release that may go out without it.**
+`tools/ios-release.sh` now refuses to archive at all while the iOS SDK is older than 27, so the
+next version cannot ship with this quietly a fourth time. The escape hatch is
+`--allow-old-sdk`, and using it means another one of these mails.
+
+Two steps, in this order, both Barak's:
+
+1. **macOS 26.6 or later.** Apple's Xcode 27 release notes say it outright: "Xcode 27 requires a
+   Mac running macOS Tahoe 26.6 or later." This Mac is on 26.5, which is why Xcode 27 cannot be
+   installed yet. `softwareupdate --list-full-installers` offers Tahoe up to 26.7.4 and macOS 27
+   up to 27.3; **26.7.4 is enough** and is the smaller change of the two.
+2. **Xcode 27.** It ships the iOS 27 SDK, and it installs on Apple silicon only, which this Mac
+   is (arm64). Xcode.app is about 4 GB on disk here and there were 50 GB free when this was
+   written, so space is not the problem; the macOS version is.
+
+Afterwards `xcodebuild -showsdks` lists iOS 27, the gate in the release script opens by itself,
+and the next upload is clean.
 
 The App Store Connect API key in use for uploads is `W44Q6TH4J2` (cmein-ios-admin), issuer
 `36f34a24-6778-4897-bebe-707160b088da`, and the private key is in
