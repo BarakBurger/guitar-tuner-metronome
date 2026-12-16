@@ -10,6 +10,7 @@
 import { t as tr } from './i18n.js';
 import { ensureAudio, audioCtx, createBus, killBus, blip } from './audio.js';
 import { midiToFreq } from './theory.js';
+import { keepAwake, letSleep } from './wake.js';
 
 const STANDARD = [40, 45, 50, 55, 59, 64];   // string 0 is the low E
 const STRING_LABELS = ['E', 'A', 'D', 'G', 'B', 'e'];
@@ -639,6 +640,8 @@ export function initRiffs(root, getA4) {
 
     playBtn.textContent = tr('riff.stop');
     playBtn.dataset.on = 'true';
+    // The playhead is on screen for the whole run and the player is reading it, not tapping.
+    keepAwake();
     status.textContent = tr(clickBox.checked ? 'riff.countin' : 'riff.playing',
       { name: current.name, bpm: bpmSlider.value });
     raf = requestAnimationFrame(paint);
@@ -656,6 +659,7 @@ export function initRiffs(root, getA4) {
   }
 
   function stop(message) {
+    if (playing) letSleep();
     playing = false;
     clearInterval(timer);
     cancelAnimationFrame(raf);

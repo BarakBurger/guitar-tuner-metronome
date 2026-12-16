@@ -4,6 +4,7 @@
 import { t as tr } from './i18n.js';
 import { ensureAudio, audioCtx, masterOut } from './audio.js';
 import { NOTES, midiToFreq } from './theory.js';
+import { keepAwake, letSleep } from './wake.js';
 
 export function initDrone(root, getA4) {
   const $ = (id) => root.querySelector(id);
@@ -73,11 +74,14 @@ export function initDrone(root, getA4) {
     nodes = { gain, oscs };
     toggle.textContent = tr('drone.stop');
     toggle.dataset.on = 'true';
+    // A reference you tune against by ear: hands on the instrument, nothing on the screen.
+    keepAwake();
     announce();
   }
 
   function stop() {
     if (!nodes) return;
+    letSleep();
     const c = audioCtx();
     nodes.gain.gain.cancelScheduledValues(c.currentTime);
     nodes.gain.gain.setValueAtTime(nodes.gain.gain.value, c.currentTime);

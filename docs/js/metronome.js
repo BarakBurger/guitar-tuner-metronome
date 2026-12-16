@@ -4,6 +4,7 @@
 import { t as tr } from './i18n.js';
 import { ensureAudio, audioCtx, createBus, killBus } from './audio.js';
 import { tempoName } from './theory.js';
+import { keepAwake, letSleep } from './wake.js';
 
 const LOOKAHEAD_MS = 25;    // how often the scheduler wakes up
 const SCHEDULE_AHEAD = 0.12; // how far ahead of the clock it writes clicks
@@ -101,9 +102,13 @@ export function initMetronome(root) {
     raf = requestAnimationFrame(paint);
     toggle.textContent = tr('metro.stop');
     toggle.dataset.on = 'true';
+    // You play along with both hands for as long as this runs. If the screen locks the page
+    // is suspended with it and the click stops, which is worse than no metronome at all.
+    keepAwake();
   }
 
   function stop() {
+    if (running) letSleep();
     running = false;
     clearInterval(timer);
     cancelAnimationFrame(raf);

@@ -10,6 +10,7 @@ import { ensureAudio, audioCtx, createBus, killBus, blip } from './audio.js';
 import { parseChordName, chordDiagram } from './chords.js';
 import { initSavedList } from './saved.js';
 import { CHORD_TYPES, chordShape, shapeNotes, noteName, midiToFreq } from './theory.js';
+import { keepAwake, letSleep } from './wake.js';
 
 const STANDARD = [40, 45, 50, 55, 59, 64];
 
@@ -173,6 +174,9 @@ export function initChanges(root, getA4) {
     let end = scheduleRun(audioCtx().currentTime + 0.15);
     playBtn.textContent = tr('prog.stop');
     playBtn.dataset.on = 'true';
+    // The next shape and the countdown are on screen the whole time. Losing them mid
+    // progression ends the exercise.
+    keepAwake();
     raf = requestAnimationFrame(paint);
     timer = setInterval(() => {
       if (!playing) return;
@@ -181,6 +185,7 @@ export function initChanges(root, getA4) {
   }
 
   function stop() {
+    if (playing) letSleep();
     playing = false;
     clearInterval(timer);
     cancelAnimationFrame(raf);
