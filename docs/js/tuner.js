@@ -9,6 +9,7 @@
 import { t as tr } from './i18n.js';
 import { isPublicWeb } from './platform.js';
 import { describePitch, noteLabel, TUNINGS, midiToFreq } from './theory.js';
+import { keepAwake, letSleep } from './wake.js';
 
 const BUF = 2048;
 const MIN_HZ = 55;    // below the low B of a 5 string bass leaves room to spare
@@ -248,12 +249,18 @@ export function initTuner(root, getA4, setA4) {
     toggle.textContent = tr('tuner.stop');
     toggle.dataset.on = 'true';
     clearReading(tr('tuner.listening'));
+    // Both hands are on the guitar from here, so nothing will touch the screen until the
+    // string is in tune. Hold the screen open until Stop.
+    keepAwake();
     loop();
   }
 
   function stop() {
     cancelAnimationFrame(raf);
-    if (stream) stream.getTracks().forEach((t) => t.stop());
+    if (stream) {
+      stream.getTracks().forEach((t) => t.stop());
+      letSleep();
+    }
     if (ctx) ctx.close();
     stream = null; ctx = null; analyser = null;
     meter.dataset.live = 'false';

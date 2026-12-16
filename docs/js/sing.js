@@ -18,6 +18,7 @@ import { t as tr } from './i18n.js';
 import { isPublicWeb } from './platform.js';
 import { ensureAudio, audioCtx, createBus, killBus, blip } from './audio.js';
 import { parseChordName } from './chords.js';
+import { keepAwake, letSleep } from './wake.js';
 import { initSavedList } from './saved.js';
 import { CHORD_TYPES, midiToFreq, freqToMidiFloat, noteLabel } from './theory.js';
 import { autoCorrelate } from './tuner.js';
@@ -402,6 +403,8 @@ export function initSing(root, getA4) {
     const low = ctx.createBiquadFilter();
     low.type = 'lowpass'; low.frequency.value = BAND_HIGH_HZ; low.Q.value = 0.7;
     ctx.createMediaStreamSource(stream).connect(high).connect(low).connect(analyser);
+    // A run is sung, not tapped. Hold the screen open for as long as it is listening.
+    keepAwake();
     loop();
     return true;
   }
@@ -409,7 +412,10 @@ export function initSing(root, getA4) {
   function stopListening() {
     cancelAnimationFrame(raf);
     raf = null;
-    if (stream) stream.getTracks().forEach((t) => t.stop());
+    if (stream) {
+      stream.getTracks().forEach((t) => t.stop());
+      letSleep();
+    }
     if (ctx) ctx.close();
     stream = null; ctx = null; analyser = null;
   }
