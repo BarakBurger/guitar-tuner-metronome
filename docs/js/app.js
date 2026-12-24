@@ -240,6 +240,11 @@ if (isPublicWeb()) {
   }
 }
 
+// An unfinished experiment, so it is reachable from the About box on the website and nowhere
+// else. isPublicWeb keeps it out of the two shipped apps, which must not offer a lab page to
+// store reviewers or to anyone who paid attention to "five tools".
+if (isPublicWeb()) document.getElementById('about-lab').hidden = false;
+
 const promo = document.getElementById('promo');
 
 if (isPublicWeb()) {
