@@ -216,6 +216,9 @@
   </div>
 </details>
 
-<script type="module" src="strum.js"></script>
+<!-- The query is bumped on every change to this page's script. The files are served with
+     max-age=600, so without it a phone that loaded the lab in the last ten minutes keeps
+     running the old code after a deploy and it looks like nothing shipped. -->
+<script type="module" src="strum.js?v=2"></script>
 </body>
 </html>
