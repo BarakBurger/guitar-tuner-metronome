@@ -27,13 +27,6 @@ import {
   STANDARD, STRING_NAMES, WINDOW_MS, STEP_MS, ONSET_FRAC, PRE_MS, POST_MS,
 } from './analyse.js';
 
-const REFRACTORY_MS = 150; // a strum is not two strums
-const RMS_BLOCK_MS = 8;
-const RISE_RATIO = 2.5;    // how far above the recent level counts as an attack
-const ABS_FLOOR = 0.015;   // and never fire on near silence, however steep the rise
-const RECENT_MIX = 0.1;    // per 8 ms block, so "recent" is about the last 80 ms
-const KEEP_SEC = 3;
-
 const $ = (id) => document.getElementById(id);
 
 // ---------------------------------------------------------------------------
@@ -162,25 +155,69 @@ function renderSelfTest(flat, rows, spreadMs, sampleRate) {
 // ---------------------------------------------------------------------------
 // Live capture
 // ---------------------------------------------------------------------------
+//
+// This is ARMED, not free running, and that is the whole design.
+//
+// The first version listened continuously and tried to spot a strum against a rolling average
+// of the recent level. On a guitar that is still ringing, that fails in the worst possible
+// way: the average climbs to track the ringing, every new strum has to beat 2.5x a baseline
+// that the last strum raised, and after one or two it simply goes deaf with nothing on screen
+// to say so. It "worked for a second and stopped". Worse, while a reading sat on screen
+// waiting to be labelled the average was not being updated at all, so the moment you pressed a
+// button it fired instantly on the decaying tail and filed a reading of a chord nobody played.
+//
+// So: you press Down or Up, it takes a fresh baseline from the room RIGHT NOW (ringing guitar
+// included), waits for one rise above THAT, captures it, files it under the label you already
+// chose, and disarms. One strum per press. Nothing to interpret, nothing to label afterwards,
+// and no state that can rot between strums.
+
+// 1.6 was measured, not guessed. A sweep (scratchpad gate2.mjs) built a scene of one chord
+// still ringing and a second strum landing 0.25 to 2.0 s later, and asked each threshold two
+// questions: does it catch the new strum, and does it fire when there is no new strum. 2.2
+// MISSED the strum played 0.4 s after the last one, which is ordinary strumming speed and
+// exactly the deafness this rewrite exists to kill. Below 1.6, adding a block-to-block jump
+// test, every variant fired EARLY on the tail of the previous chord. 1.6 alone caught all six
+// gaps with no early fires and no false fires on a ringing chord or a noisy room.
+const RISE_RATIO = 1.6;    // how far above the baseline just measured counts as an attack
+const ABS_FLOOR = 0.012;   // and never fire on near silence, however steep the rise
+// The same sweep put the worst detection 29 ms after the true attack, and the analysis window
+// only reaches PRE_MS (30 ms) back, so the attack would sit 1 ms inside the window. Backing the
+// measurement off a further 20 ms costs nothing, because every arrival is reported relative to
+// the earliest string and a constant shift cancels.
+const BACKOFF_MS = 20;
+const BASELINE_MS = 250;   // how long to watch the room before arming
+const GIVE_UP_MS = 7000;   // then stop listening and say so
+const KEEP_SEC = 3;
 
 let ctx = null;
 let stream = null;
 let node = null;
 let ring = null;
 let written = 0;
-let lastOnset = -Infinity;
-let scanned = 0;
-let recent = 0.002;
-let waitNeed = -1;  // sample index the in-flight measurement is waiting for
-let waitOnset = -1; // and the onset it will measure from
-let level = 0;      // last block's RMS, for the meter
-let threshold = 0;  // what it had to beat, for the meter
+
+let phase = 'off';    // off | idle | baseline | armed | capturing
+let armLabel = null;  // 'down' or 'up', chosen before playing
+let baseAcc = 0;      // sum of squares while measuring the baseline
+let baseN = 0;
+let baseline = 0;
+let shifted = 0;      // total samples the buffer has slid, so live indices can follow it
+let gate = 0;         // level a block must beat, for the meter
+let level = 0;
 let meterRaf = null;
-let pending = null;
-let busy = false;
 const collected = [];
 
-async function start() {
+function setStatus(main, sub, tone) {
+  $('status-main').textContent = main;
+  $('status-sub').textContent = sub || '';
+  $('status').dataset.tone = tone || 'idle';
+}
+
+function setTakesEnabled(on) {
+  $('take-down').disabled = !on;
+  $('take-up').disabled = !on;
+}
+
+async function openMic() {
   $('mic-error').hidden = true;
   try {
     stream = await navigator.mediaDevices.getUserMedia({
@@ -189,179 +226,159 @@ async function start() {
   } catch (err) {
     $('mic-error').hidden = false;
     $('mic-error').textContent = err && err.name === 'NotAllowedError'
-      ? 'The microphone was blocked. Allow it for this site and press Listen again.'
-      : 'No microphone available.';
-    return;
+      ? 'The microphone was blocked. Allow it for this site in the address bar, then press the button again.'
+      : 'No microphone available on this device.';
+    return false;
   }
 
   const Ctor = window.AudioContext || window.webkitAudioContext;
   ctx = new Ctor();
   await ctx.audioWorklet.addModule('capture-worklet.js');
-
   ring = new Float32Array(Math.round(ctx.sampleRate * KEEP_SEC));
   written = 0;
-  scanned = 0;
-  lastOnset = -Infinity;
-  recent = 0.002;
-  busy = false;
-  waitNeed = -1;
-  waitOnset = -1;
 
   node = new AudioWorkletNode(ctx, 'capture');
   node.port.onmessage = (e) => ingest(e.data);
   ctx.createMediaStreamSource(stream).connect(node);
-  // A worklet with nothing downstream is still pulled, but a muted sink keeps the graph
-  // obviously alive rather than relying on that.
   const sink = ctx.createGain();
   sink.gain.value = 0;
   node.connect(sink).connect(ctx.destination);
 
-  $('meter').hidden = false;
-  paintMeter();
-  $('listen').textContent = 'Stop';
-  $('listen').dataset.on = 'true';
-  $('live-hint').textContent = `Strum ${describeChord()} once, then say what you played.`;
-  if (!bias) $('live-hint').textContent += ' Run the self test first, or readings stay uncorrected.';
+  // Resumed last and not awaited: a context only resumes off a real user gesture, and if that
+  // promise never settles, awaiting it strands this function with the microphone already open.
+  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
 
-  // Resumed last, and deliberately not awaited. A context only resumes off a real user
-  // gesture, and if that promise never settles, awaiting it earlier strands the whole function
-  // with the microphone already open and a button still reading "Listen", so the one way out
-  // is hidden at the exact moment the recording light is on.
-  if (ctx.state === 'suspended') {
-    ctx.resume().then(
-      () => {},
-      () => { $('live-hint').textContent = 'The browser would not start audio. Press Stop, then Listen again.'; },
-    );
-  }
+  $('meter-wrap').hidden = false;
+  paintMeter();
+  return true;
 }
 
 function paintMeter() {
   const pct = (v) => Math.min(100, Math.round((v / 0.25) * 100));
   $('meter-fill').style.width = `${pct(level)}%`;
-  $('meter-mark').style.left = `${pct(threshold)}%`;
-  $('meter-text').textContent = `level ${level.toFixed(3)}, fires above ${threshold.toFixed(3)}`;
+  $('meter-mark').style.left = `${pct(gate)}%`;
   meterRaf = requestAnimationFrame(paintMeter);
 }
 
-function stop() {
-  if (meterRaf) cancelAnimationFrame(meterRaf);
-  meterRaf = null;
-  if (node) node.port.onmessage = null;
-  if (stream) stream.getTracks().forEach((t) => t.stop());
-  if (ctx) ctx.close();
-  ctx = null; stream = null; node = null;
-  $('listen').textContent = 'Listen';
-  $('listen').dataset.on = 'false';
-  $('live-hint').textContent = 'Stopped.';
+/** Press Down or Up: take a fresh baseline, then listen for exactly one strum. */
+async function arm(which) {
+  if (phase === 'baseline' || phase === 'armed' || phase === 'capturing') {
+    disarm('Cancelled.', '', 'idle');
+    return;
+  }
+  if (!ctx && !(await openMic())) return;
+
+  armLabel = which;
+  phase = 'baseline';
+  baseAcc = 0;
+  baseN = 0;
+  $(`take-${which}`).dataset.armed = 'true';
+  setStatus('Hold still...', 'Listening to the room for a moment.', 'listening');
+  armTimer = setTimeout(giveUp, BASELINE_MS + GIVE_UP_MS);
+}
+
+let armTimer = null;
+
+function disarm(main, sub, tone) {
+  phase = ctx ? 'idle' : 'off';
+  armLabel = null;
+  gate = 0;
+  if (armTimer) { clearTimeout(armTimer); armTimer = null; }
+  $('take-down').dataset.armed = 'false';
+  $('take-up').dataset.armed = 'false';
+  if (main) setStatus(main, sub, tone);
+}
+
+function giveUp() {
+  const which = armLabel;
+  disarm('Did not hear a strum.', `Press ${which === 'up' ? 'Up' : 'Down'} and play it again, a little louder.`, 'bad');
 }
 
 /**
- * Append a block and look for a strum.
+ * Append a block, and advance whichever phase is running.
  *
- * The buffer is deliberately not circular: the analysis needs a contiguous 320 ms AFTER the
- * onset, and unwrapping a circular buffer mid strum is a bug waiting to happen. It fills, then
- * keeps the most recent second and carries on.
+ * The buffer is not circular: the analysis needs a contiguous 320 ms after the onset, and
+ * unwrapping a circular buffer mid strum is a bug waiting to happen. It fills, then keeps the
+ * most recent second and carries on. Every index that outlives a compaction moves with it.
  */
 function ingest(block) {
   if (written + block.length > ring.length) {
     const keep = Math.round(ctx.sampleRate);
     const shift = written - keep;
     ring.copyWithin(0, shift, written);
-    lastOnset -= shift;
-    scanned = Math.max(0, scanned - shift);
     written = keep;
-    // Every index into the buffer moves, including the one a measurement in flight is waiting
-    // for. Forgetting this one wedged the detector permanently: `written` jumped backwards, the
-    // old target could never be reached, and `busy` stayed true for the rest of the session, so
-    // exactly one strum was ever caught and nothing said why.
-    if (waitNeed >= 0) {
-      waitNeed -= shift;
-      waitOnset -= shift;
-      if (waitOnset < 0) { waitNeed = -1; waitOnset = -1; busy = false; }
-    }
+    shifted += shift;
   }
   ring.set(block, written);
+  const at = written;
   written += block.length;
 
-  if (busy) return;
-  if (pending) {
-    // A reading is on screen waiting to be labelled. Skip past everything that arrives in the
-    // meantime rather than queueing it, or pressing the button would set off a backlog of
-    // strums recorded while you were deciding.
-    scanned = written;
-    lastOnset = written;
+  let sum = 0;
+  for (let k = 0; k < block.length; k++) sum += block[k] * block[k];
+  const rms = Math.sqrt(sum / block.length);
+  level = rms;
+
+  if (phase === 'baseline') {
+    baseAcc += sum;
+    baseN += block.length;
+    if ((baseN / ctx.sampleRate) * 1000 >= BASELINE_MS) {
+      baseline = Math.sqrt(baseAcc / baseN);
+      gate = Math.max(ABS_FLOOR, baseline * RISE_RATIO);
+      phase = 'armed';
+      setStatus(
+        armLabel === 'up' ? 'Play an UPSTROKE now' : 'Play a DOWNSTROKE now',
+        'One strum. Press the button again to cancel.',
+        'listening',
+      );
+    }
     return;
   }
-  detect();
+
+  if (phase !== 'armed') return;
+  if (rms <= gate) return;
+
+  // Got one. Stop listening for more and wait for the ring to arrive before measuring.
+  phase = 'capturing';
+  if (armTimer) { clearTimeout(armTimer); armTimer = null; }
+  setStatus('Got it, measuring...', '', 'listening');
+  const onset = Math.max(0, at - Math.round((BACKOFF_MS * ctx.sampleRate) / 1000));
+  const need = onset + Math.round((POST_MS * ctx.sampleRate) / 1000);
+  waitThenMeasure(onset, need);
 }
 
-/**
- * Walk any whole RMS blocks that have arrived since the last pass.
- *
- * The scan cursor is the point. An earlier version looked for an 8 ms block inside the 128
- * sample block that had just arrived, which is 2.7 ms long, so the test could never be
- * satisfied and the detector never ran at all. Capture rate and analysis rate have nothing to
- * do with each other and are now kept apart.
- */
-function detect() {
-  const blockLen = Math.round((RMS_BLOCK_MS * ctx.sampleRate) / 1000);
-  while (scanned + blockLen <= written) {
-    const i = scanned;
-    scanned += blockLen;
-
-    let rms = 0;
-    for (let k = 0; k < blockLen; k++) rms += ring[i + k] * ring[i + k];
-    rms = Math.sqrt(rms / blockLen);
-
-    // A strum is a RISE, not a loudness. An absolute gate alone fires on a chord that is still
-    // ringing from the last one, and then the window opens in the middle of six strings that
-    // are all already sounding, which reads as a perfectly simultaneous strum every time. So
-    // the level has to beat both a floor and what the last tenth of a second has been doing.
-    // The decision is made against what the level WAS, then the average is moved on, so a
-    // strum cannot raise the bar it is being judged against. PRE_MS already opens the window
-    // before this block, which covers the few ms between the true attack and this test.
-    level = rms;
-    threshold = Math.max(ABS_FLOOR, recent * RISE_RATIO);
-    const rising = rms > recent * RISE_RATIO && rms > ABS_FLOOR;
-    recent = recent * (1 - RECENT_MIX) + rms * RECENT_MIX;
-    if (!rising) continue;
-    if (((i - lastOnset) / ctx.sampleRate) * 1000 < REFRACTORY_MS) continue;
-
-    lastOnset = i;
-    busy = true;
-    // The strum has to finish ringing before it can be measured, and the samples arrive from
-    // the audio thread, so this waits for them rather than for a timer alone.
-    waitOnset = i;
-    waitNeed = i + Math.round((POST_MS * ctx.sampleRate) / 1000);
-    waitFor(ctx.sampleRate);
-    return;
-  }
-}
-
-function waitFor(rate) {
+function waitThenMeasure(onset, need) {
+  // Both indices point into a buffer that slides out from under them when it compacts. The
+  // running total of how far it has slid is the only safe way to follow it: recomputing from
+  // the ORIGINAL indices every tick is idempotent, where adjusting them in place double counts
+  // on the next tick and silently measures the wrong part of the recording.
+  const shiftAtStart = shifted;
   const tick = () => {
-    if (!ctx) { busy = false; waitNeed = -1; return; }
-    if (waitNeed < 0) { busy = false; return; }   // compaction dropped it
-    if (written >= waitNeed) {
-      const onset = waitOnset;
-      waitNeed = -1;
-      waitOnset = -1;
-      try { measure(onset, rate); } finally { busy = false; }
+    if (!ctx || phase !== 'capturing') return;
+    const d = shifted - shiftAtStart;
+    const onsetIdx = onset - d;
+    if (onsetIdx < 0) {
+      disarm('Lost that one while measuring.', 'Press the button and play it again.', 'bad');
       return;
     }
+    if (written >= need - d) { measure(onsetIdx); return; }
     setTimeout(tick, 20);
   };
   setTimeout(tick, 20);
 }
 
-function measure(onsetIndex, sampleRate) {
+function measure(onsetIndex) {
+  const which = armLabel;
   const strings = currentStrings();
-  const measured = relative(arrivals(ring, onsetIndex, strings, sampleRate));
+  const measured = relative(arrivals(ring, onsetIndex, strings, ctx.sampleRate));
   const heard = measured.filter((m) => m.at !== null);
+
   if (heard.length < 3) {
-    $('live-hint').textContent = 'Only a couple of strings came through. Strum again, a little louder.';
+    disarm('Only a couple of strings came through.',
+      'Hold the phone closer to the guitar and play it again.', 'bad');
+    renderLast(measured, null, null, null);
     return;
   }
+
   measured.forEach((m) => {
     if (m.at === null) return;
     m.corrected = bias && bias.has(m.index) ? m.rel - bias.get(m.index) : null;
@@ -369,41 +386,54 @@ function measure(onsetIndex, sampleRate) {
 
   const raw = slope(measured.map((m) => ({ ...m, at: m.rel ?? null })));
   const fixed = bias ? slope(measured.map((m) => ({ ...m, at: m.corrected }))) : null;
-  pending = {
+
+  collected.push({
+    label: which,
     chord: describeChord(),
     at: new Date().toISOString(),
     slope: raw,
     slopeCorrected: fixed,
     rank: rankCorrelation(measured.map((m) => ({ ...m, at: m.rel ?? null }))),
-    strings: measured.filter((m) => m.at !== null).map((m) => ({
+    strings: heard.map((m) => ({
       string: m.name,
       index: m.index,
       ms: Number(m.rel.toFixed(2)),
       correctedMs: m.corrected === null || m.corrected === undefined ? null : Number(m.corrected.toFixed(2)),
     })),
-  };
-  renderPending(measured, raw, fixed);
+  });
+
+  renderLast(measured, raw, fixed, which);
+  paintCounts();
+  renderScatter();
+
+  const d = collected.filter((c) => c.label === 'down').length;
+  const u = collected.filter((c) => c.label === 'up').length;
+  const left = Math.max(0, 10 - (which === 'down' ? d : u));
+  disarm(
+    `Filed as ${which}.`,
+    left ? `${left} more ${which} to go. Press a button for the next one.` : `That is ten ${which}. Press a button for the next one.`,
+    'good',
+  );
 }
 
-function renderPending(measured, raw, fixed) {
+function renderLast(measured, raw, fixed, which) {
   const cells = measured.filter((m) => m.at !== null)
     .map((m) => `<td>${m.name}<span>${(m.corrected ?? m.rel).toFixed(1)}</span></td>`).join('');
-  $('pending').innerHTML = `
+  $('last-reading').innerHTML = `
+    <p class="sub" style="margin-top:0">${which ? `Filed as <b>${which}</b>. ` : 'Not filed. '}When each
+      string arrived, in milliseconds:</p>
     <table class="grid"><tr class="lbl"><th>ms</th>${cells}</tr></table>
     <p class="sub">Slope ${raw === null ? 'n/a' : raw.toFixed(2)} ms per string${
-      fixed === null ? ', uncorrected' : `, ${fixed.toFixed(2)} corrected`}.</p>
-    <p class="sub">What did you actually play? The reading is deliberately not interpreted for
-      you here, so that it cannot sway the label.</p>`;
-  $('pending-box').hidden = false;
+      fixed === null ? ', uncorrected' : `, ${fixed.toFixed(2)} corrected`}.</p>`;
 }
 
-function label(which) {
-  if (!pending) return;
-  collected.push({ ...pending, label: which });
-  pending = null;
-  $('pending-box').hidden = true;
-  $('live-hint').textContent = `Filed. ${collected.length} strum${collected.length === 1 ? '' : 's'} so far. Strum again.`;
-  renderScatter();
+function paintCounts() {
+  const d = collected.filter((c) => c.label === 'down').length;
+  const u = collected.filter((c) => c.label === 'up').length;
+  $('tally-down').textContent = String(d);
+  $('tally-up').textContent = String(u);
+  $('count-down').textContent = `${d} so far`;
+  $('count-up').textContent = `${u} so far`;
 }
 
 // ---------------------------------------------------------------------------
@@ -521,34 +551,52 @@ function fillChords() {
   });
 }
 
-function paintChord() {
+function paintChord(changed) {
   $('chord-type').disabled = $('chord-root').value === 'open';
   const strings = currentStrings();
   $('chord-strings').textContent = `${describeChord()}: ${strings
     .map((s) => `${s.name}${s.midi !== STANDARD[s.index] ? `+${s.midi - STANDARD[s.index]}` : ''} ${s.freq.toFixed(1)} Hz`)
     .join(', ')}`;
-  // The chord changes which frequencies are tracked, so an old calibration no longer applies.
+  // The chord changes which frequencies are tracked, so an old calibration no longer applies
+  // and step 2 has to be locked again until the check is re-run.
   bias = null;
   neutral = null;
   $('test-out').hidden = true;
-  if ($('listen').dataset.on === 'true') {
-    $('live-hint').textContent = `Strum ${describeChord()} once, then say what you played.`;
-  }
+  $('card-test').classList.remove('done');
+  disarm(changed ? 'Chord changed. Run the check in step 1 again.' : 'Run the check above first.',
+    '', 'idle');
+  setTakesEnabled(false);
 }
 
 fillChords();
 paintChord();
-$('chord-root').addEventListener('change', paintChord);
-$('chord-type').addEventListener('change', paintChord);
+
+$('chord-root').addEventListener('change', () => paintChord(true));
+$('chord-type').addEventListener('change', () => paintChord(true));
 $('test-spread').addEventListener('input', () => { $('test-spread-val').textContent = `${$('test-spread').value} ms`; });
 $('test-noise').addEventListener('input', () => { $('test-noise-val').textContent = $('test-noise').value; });
-$('self-test').addEventListener('click', runSelfTest);
-$('listen').addEventListener('click', () => (stream ? stop() : start()));
-$('say-down').addEventListener('click', () => label('down'));
-$('say-up').addEventListener('click', () => label('up'));
-$('say-skip').addEventListener('click', () => {
-  pending = null;
-  $('pending-box').hidden = true;
-  $('live-hint').textContent = 'Thrown away. Strum again.';
+
+$('self-test').addEventListener('click', () => {
+  runSelfTest();
+  // Step 2 stays locked until the check has run, because an uncorrected reading carries the
+  // window artifact and would quietly read as a downstroke whatever you played.
+  $('card-test').classList.add('done');
+  setTakesEnabled(true);
+  if (phase === 'off' || phase === 'idle') {
+    setStatus('Ready. Press Down or Up, then play it.', 'The microphone opens on your first press.', 'idle');
+  }
 });
+
+$('take-down').addEventListener('click', () => arm('down'));
+$('take-up').addEventListener('click', () => arm('up'));
+
+$('undo').addEventListener('click', () => {
+  if (!collected.length) return;
+  const gone = collected.pop();
+  paintCounts();
+  renderScatter();
+  $('last-reading').innerHTML = '<p class="sub">Nothing captured yet.</p>';
+  setStatus(`Removed that ${gone.label}.`, 'Press a button for the next one.', 'idle');
+});
+
 $('export').addEventListener('click', exportJson);
