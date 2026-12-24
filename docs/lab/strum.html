@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Strum lab</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px 18px 64px;
+    background: #121216; color: #E8E8EE;
+    font: 15px/1.6 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    max-width: 720px; margin-inline: auto;
+  }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 0 0 10px; letter-spacing: .02em; }
+  .tag {
+    display: inline-block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+    background: #3A2A12; color: #E0A94A; padding: 3px 8px; border-radius: 4px; margin-bottom: 14px;
+  }
+  .card { background: #1A1A20; border: 1px solid #26262E; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  .lede { color: #A8A8B3; margin: 0 0 14px; }
+  .sub { color: #9A9AA5; font-size: 13px; margin: 10px 0 0; }
+  .ok { color: #5BC8AF; font-size: 13px; margin: 10px 0 0; }
+  .warn { color: #E0A94A; font-size: 13px; margin: 10px 0 0; }
+  .err { color: #E07A7A; font-size: 13px; margin: 10px 0 0; }
+  label.field { display: block; margin-bottom: 12px; }
+  .field-label { display: block; font-size: 12px; color: #8A8A95; margin-bottom: 4px; text-transform: uppercase; letter-spacing: .06em; }
+  select, input[type=range] { width: 100%; }
+  select {
+    background: #22222A; color: #E8E8EE; border: 1px solid #33333D;
+    border-radius: 7px; padding: 9px 10px; font-size: 15px; min-width: 0;
+  }
+  select:disabled { opacity: .45; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row > * { flex: 1 1 160px; min-width: 0; }
+  button {
+    background: #2A2A34; color: #E8E8EE; border: 1px solid #3A3A46;
+    border-radius: 8px; padding: 11px 16px; font-size: 15px; cursor: pointer;
+    min-height: 44px;
+  }
+  button:hover { background: #33333F; }
+  button[data-on=true] { background: #7A3A3A; border-color: #8E4848; }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+  .btn-row button { flex: 1 1 120px; }
+  .btn-down { border-color: #2F6B5E; }
+  .btn-up { border-color: #6B4A75; }
+  table.grid { width: 100%; border-collapse: collapse; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  table.grid td, table.grid th {
+    border: 1px solid #2A2A34; padding: 6px 4px; text-align: center; font-size: 12px; color: #A8A8B3;
+  }
+  table.grid th { color: #8A8A95; font-weight: 500; text-align: right; padding-right: 8px; width: 72px; }
+  table.grid td span { display: block; color: #E8E8EE; font-size: 14px; margin-top: 2px; }
+  .meter { position: relative; height: 10px; background: #22222A; border-radius: 5px; overflow: hidden; }
+  .meter-fill { height: 100%; background: #5BC8AF; width: 0; transition: width .05s linear; }
+  .meter-mark { position: absolute; top: -3px; width: 2px; height: 16px; background: #E0A94A; left: 0; }
+  .plot { width: 100%; height: auto; margin-top: 6px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #8A8A95; word-break: break-word; }
+  a { color: #7FB4E8; }
+</style>
+</head>
+<body>
+
+<span class="tag">Experiment, not part of the app</span>
+<h1>Strum lab</h1>
+<p class="lede">
+  One question: can a downstroke be told from an upstroke by listening to which string arrives
+  first? You strum, you say what you played, and the chart at the bottom says whether the two
+  pull apart. If they do not, we stop, and nothing here ships.
+</p>
+
+<section class="card">
+  <h2>1. The chord</h2>
+  <p class="sub" style="margin-top:0">
+    The analysis tracks each string's own fundamental, so it needs to know what you are playing.
+    Open strings are the cleanest test because all six ring.
+  </p>
+  <div class="row" style="margin-top:14px">
+    <label class="field">
+      <span class="field-label">Root</span>
+      <select id="chord-root"></select>
+    </label>
+    <label class="field">
+      <span class="field-label">Type</span>
+      <select id="chord-type"></select>
+    </label>
+  </div>
+  <p class="mono" id="chord-strings"></p>
+</section>
+
+<section class="card">
+  <h2>2. Self test first</h2>
+  <p class="sub" style="margin-top:0">
+    This is here because the first version of the measurement was wrong, and wrong in the
+    flattering direction. Each string used to be measured over four of its own cycles, which is
+    48 ms at the low E and 12 ms at the high E. A long window starts to contain a note before
+    its start position reaches that note, so it reports the onset early, by roughly its own
+    length, and the low string's window is the longest. Six notes struck at exactly the same
+    instant came out as a confident downstroke at 6.2 ms per string, which is more than a real
+    25 ms strum produces. The measurement was reading its own settings and calling it a strum.
+  </p>
+  <p class="sub">
+    Every string now shares one 48 ms window, which turns that error into the same constant
+    offset on all six, and a constant offset cancels in the slope. This button checks that on
+    your device: it sends a simultaneous strum through the identical code, and whatever comes
+    back is pure artifact and gets subtracted from your live readings. Then it sends a known
+    downstroke and upstroke through to confirm the correction leaves a real stagger alone.
+    Run it before you trust anything below.
+  </p>
+  <label class="field" style="margin-top:14px">
+    <span class="field-label">Spread across the strings <span id="test-spread-val">25 ms</span></span>
+    <input type="range" id="test-spread" min="5" max="120" value="25" step="1">
+  </label>
+  <label class="field">
+    <span class="field-label">Added noise <span id="test-noise-val">0</span></span>
+    <input type="range" id="test-noise" min="0" max="40" value="0" step="1">
+  </label>
+  <button type="button" id="self-test">Run the self test</button>
+  <div id="test-out" hidden></div>
+</section>
+
+<section class="card">
+  <h2>3. Strum into it</h2>
+  <p class="sub" style="margin-top:0">
+    Twenty of each is enough to see an answer. Vary it like real playing: hard and soft, near
+    the bridge and over the hole, fast and slow. Do not try to help it.
+  </p>
+  <div class="btn-row" style="margin-top:14px">
+    <button type="button" id="listen" data-on="false">Listen</button>
+    <button type="button" id="export">Copy the data</button>
+  </div>
+  <div id="meter" hidden style="margin-top:14px">
+    <div class="meter"><div class="meter-fill" id="meter-fill"></div><div class="meter-mark" id="meter-mark"></div></div>
+    <p class="mono" id="meter-text"></p>
+  </div>
+  <p class="sub" id="live-hint">Not listening.</p>
+  <p class="err" id="mic-error" hidden></p>
+  <p class="sub" id="export-hint"></p>
+
+  <div id="pending-box" hidden style="margin-top:14px; border-top:1px solid #26262E; padding-top:12px">
+    <div id="pending"></div>
+    <div class="btn-row">
+      <button type="button" id="say-down" class="btn-down">I played down</button>
+      <button type="button" id="say-up" class="btn-up">I played up</button>
+      <button type="button" id="say-skip">Throw away</button>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>4. The answer</h2>
+  <div id="scatter" hidden></div>
+  <p class="sub" id="scatter-empty">Nothing filed yet.</p>
+</section>
+
+<script type="module" src="strum.js"></script>
+<script type="module">
+  // The empty-state line is markup rather than something strum.js has to own.
+  const box = document.getElementById('scatter');
+  new MutationObserver(() => {
+    document.getElementById('scatter-empty').hidden = !box.hidden;
+  }).observe(box, { attributes: true, attributeFilter: ['hidden'] });
+</script>
+
+</body>
+</html>
