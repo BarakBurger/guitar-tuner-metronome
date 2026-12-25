@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Strumming pattern reader</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 16px 14px 48px;
+    background: #121216; color: #E8E8EE;
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    max-width: 680px; margin-inline: auto;
+  }
+  h1 { font-size: 21px; margin: 0 0 6px; }
+  h2 { font-size: 15px; margin: 0; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: #B8B8C6; }
+  p { margin: 0 0 10px; }
+  .back {
+    display: inline-block; margin-bottom: 10px; padding: 8px 2px;
+    color: #9A9AA8; text-decoration: none; font-size: 14px;
+  }
+  .back:hover { color: #E8E8EE; }
+  .tag {
+    display: inline-block; font-size: 12px; letter-spacing: .04em; text-transform: uppercase;
+    background: #3A2A12; color: #E0A94A; padding: 3px 8px; border-radius: 4px; margin-bottom: 12px;
+  }
+  .lede { color: #9A9AA8; margin-bottom: 18px; }
+
+  .card { background: #1A1A20; border: 1px solid #26262E; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+  .card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .step-n {
+    flex: none; display: grid; place-items: center;
+    width: 22px; height: 22px; border-radius: 11px; background: #2A2A34;
+    font-size: 12px; font-weight: 700; color: #B8B8C6;
+  }
+  .card.done .step-n { background: #2F6B5E; color: #CFF3E9; }
+  .hint { color: #80808E; font-size: 13.5px; }
+
+  button {
+    font: inherit; font-weight: 600;
+    background: #2A2A34; color: #E8E8EE; border: 1px solid #3A3A46;
+    border-radius: 10px; padding: 14px 16px; width: 100%;
+    min-height: 52px; cursor: pointer; touch-action: manipulation;
+    transition: background .12s ease, opacity .12s ease;
+  }
+  button:active { background: #3A3A48; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: #E0A94A; color: #1A1206; border-color: #E0A94A; font-size: 17px; }
+  button.primary:active { background: #C9963E; }
+  button.primary[data-busy="true"] { background: #7A4F2A; color: #F3DDBE; border-color: #7A4F2A; }
+
+  .status {
+    margin-top: 14px; padding: 14px; border-radius: 10px; background: #15151A;
+    border: 1px solid #26262E; display: flex; flex-direction: column; gap: 3px;
+  }
+  .status-main { font-weight: 600; }
+  .status-sub { color: #80808E; font-size: 13.5px; }
+  .status[data-tone="listening"] { border-color: #E0A94A; }
+  .status[data-tone="good"] { border-color: #2F6B5E; }
+  .status[data-tone="bad"] { border-color: #7A3B3B; }
+
+  .meter { height: 8px; border-radius: 4px; background: #26262E; overflow: hidden; margin-top: 12px; }
+  .meter > i { display: block; height: 100%; width: 0; background: #E0A94A; transition: width .06s linear; }
+
+  .result { margin-top: 14px; }
+  .bpm { font-size: 34px; font-weight: 700; letter-spacing: -.01em; }
+  .bpm small { font-size: 15px; font-weight: 500; color: #80808E; margin-left: 6px; }
+
+  .pattern { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 6px; }
+  .beat { display: flex; gap: 4px; padding: 6px; border-radius: 8px; background: #15151A; border: 1px solid #26262E; }
+  .slot {
+    width: 34px; height: 44px; border-radius: 6px; display: grid; place-items: center;
+    font-size: 19px; font-weight: 700; background: #22222A; color: #5A5A68;
+  }
+  .slot[data-s="D"] { background: #2F4A6B; color: #BBD9F7; }
+  .slot[data-s="U"] { background: #4A3A6B; color: #D4C4F7; }
+
+  .legend { color: #80808E; font-size: 13px; }
+  .conf { margin-top: 10px; font-size: 13.5px; }
+  .conf[data-c="good"] { color: #7FD3BE; }
+  .conf[data-c="shaky"] { color: #E0A94A; }
+  .conf[data-c="poor"] { color: #E08A8A; }
+
+  table { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 10px; }
+  td, th { border: 1px solid #26262E; padding: 5px 7px; text-align: center; }
+  th { color: #80808E; font-weight: 500; }
+
+  details { margin-top: 12px; }
+  summary { cursor: pointer; color: #9A9AA8; font-size: 14px; padding: 6px 0; }
+  .field { display: block; margin-top: 10px; font-size: 13.5px; color: #B8B8C6; }
+  select, input[type="range"] { width: 100%; margin-top: 4px; min-width: 0; }
+  select {
+    font: inherit; background: #22222A; color: #E8E8EE;
+    border: 1px solid #3A3A46; border-radius: 8px; padding: 10px; min-height: 44px;
+  }
+  .err { color: #E08A8A; font-size: 13.5px; margin-top: 10px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<a class="back" href="../index.html">&#8592; Back to the tools</a>
+
+<span class="tag">Experiment, not part of the app</span>
+<h1>Strumming pattern reader</h1>
+<p class="lede">Play it a song you cannot play yet. It listens, works out the tempo, and writes
+the strumming pattern out as downs and ups.</p>
+
+<div class="card" id="card-test">
+  <div class="card-head"><span class="step-n">1</span><h2>Check it works</h2></div>
+  <p class="hint">No song and no microphone needed. It makes a strumming pattern of its own,
+  forgets what it was, and tries to read it back. If this fails, the fault is here and not in
+  your playing or your phone.</p>
+  <button type="button" id="self-test">Run the check</button>
+  <div id="test-out"></div>
+</div>
+
+<div class="card" id="card-listen">
+  <div class="card-head"><span class="step-n">2</span><h2>Play it the song</h2></div>
+  <p class="hint">Hold the phone near the speaker, press the button, then let the song play.
+  Give it a stretch where the strumming is clear and steady.</p>
+
+  <button type="button" class="primary" id="listen" disabled>Listen</button>
+
+  <div class="status" id="status" data-tone="idle" role="status" aria-live="polite">
+    <span class="status-main" id="status-main">Run the check above first.</span>
+    <span class="status-sub" id="status-sub"></span>
+  </div>
+  <div class="meter" id="meter" hidden><i id="meter-fill"></i></div>
+  <div class="err" id="mic-error" hidden></div>
+
+  <label class="field">How long to listen
+    <select id="secs">
+      <option value="8">8 seconds</option>
+      <option value="12" selected>12 seconds</option>
+      <option value="20">20 seconds</option>
+      <option value="30">30 seconds</option>
+    </select>
+  </label>
+</div>
+
+<div class="card" id="card-result">
+  <div class="card-head"><span class="step-n">3</span><h2>The pattern</h2></div>
+  <div id="result"><p class="hint">Nothing read yet.</p></div>
+</div>
+
+<details>
+  <summary>How it decides which strums are down and which are up</summary>
+  <p class="hint">It does not listen for the difference, because that barely works. Published
+  systems that tell an upstroke from a downstroke by ear either train a neural network or put a
+  motion sensor on the player's wrist, and they still get upstrokes wrong more often than
+  downstrokes.</p>
+  <p class="hint">It uses the pendulum instead. A strumming hand swings down on the beats and up
+  on the "and"s between them, and keeps swinging even when it misses the strings on purpose. So
+  the direction of a strum is decided by where it lands in the bar. Find the strums, fit a grid,
+  read the directions off the grid.</p>
+  <p class="hint">Loudness is used once, not once per strum: downstrokes are heavier, so whichever
+  half of the grid carries more weight is the beat. One decision with every strum voting is a
+  much safer use of a weak signal than hundreds of separate guesses.</p>
+  <p class="hint">The earlier attempt, which tried to hear the direction directly and mostly
+  proved it cannot be done that way, is still <a href="strum.html" rel="nofollow">here</a>.</p>
+  <p class="hint">Where it struggles: a take whose tempo wanders while it is played, because
+  there is then no single grid to find. It says so rather than inventing a pattern. A song
+  played all in downstrokes is read as downs on the beat, which is right, and a style that
+  strums all downs fast may be reported at half speed.</p>
+</details>
+
+<script type="module" src="pattern-ui.js?v=1"></script>
+</body>
+</html>

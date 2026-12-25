@@ -74,7 +74,7 @@ function buildNav() {
     const li = document.createElement('li');
     const a = document.createElement('a');
     a.className = 'nav-link';
-    a.href = 'lab/strum.html';
+    a.href = 'lab/pattern.html';
     a.rel = 'nofollow';
     a.innerHTML =
       `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ` +
