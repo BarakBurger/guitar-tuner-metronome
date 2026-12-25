@@ -184,15 +184,18 @@ langSelect.addEventListener('change', () => {
 document.getElementById('about-btn').addEventListener('click', () => dialog.showModal());
 document.getElementById('about-close').addEventListener('click', () => dialog.close());
 
-// Stop everything when the page is hidden: a metronome playing from a backgrounded tab
-// is a bug, and an open microphone is worse.
-// Hiding the tab stops everything, the metronome included. Not only for the microphone and the
-// battery: a background tab has its timers throttled to about once a second, and the schedulers
-// here look only 0.12s ahead, so a metronome left running in the background does not keep time,
-// it stutters. Better to stop it than to keep bad time.
+// Hiding the page stops every tool that is listening or holding a note: an open microphone in
+// the background is worse than useless, and so is a drone nobody can hear.
+// The metronome is the exception. You start it on purpose and play along to it, so it has to
+// survive a phone call, a glance at another app and the screen going dark, which is exactly
+// when you would otherwise lose your place. It keeps its own time in the background by writing
+// its clicks much further ahead than the throttled timer can be relied on; see metronome.js.
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'hidden') return;
-  Object.values(tools).forEach((t) => { if (t && typeof t.stop === 'function') t.stop(); });
+  Object.entries(tools).forEach(([toolId, t]) => {
+    if (toolId === 'metronome' || !t || typeof t.stop !== 'function') return;
+    t.stop();
+  });
 });
 
 // ----------------------------------------------------------------- promo

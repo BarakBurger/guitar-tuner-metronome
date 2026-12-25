@@ -9,6 +9,23 @@ import { keepAwake, letSleep } from './wake.js';
 const LOOKAHEAD_MS = 25;    // how often the scheduler wakes up
 const SCHEDULE_AHEAD = 0.12; // how far ahead of the clock it writes clicks
 
+// A hidden page has its timers throttled to roughly one wake-up a second, so a lookahead of
+// 0.12s runs dry between wake-ups and the click stutters. The audio clock itself keeps going,
+// which is the part that matters, so the answer is to write further ahead than the throttling:
+// two seconds of clicks are already on the clock before the browser slows the timer down.
+// The cost is that a tempo change takes up to two seconds to be heard, and that only happens
+// on a page nobody is looking at.
+const SCHEDULE_AHEAD_HIDDEN = 2;
+
+// Three clicks, not three pitches of one click. Beat 1 has to be recognisable without
+// counting, so it gets a timbre of its own: two sine partials a fifth apart, which rings like
+// a small bell, against the dry square tick the other beats keep.
+const VOICES = {
+  accent: { type: 'sine', decay: 0.1, partials: [[1850, 0.42], [2775, 0.2]] },
+  beat: { type: 'square', decay: 0.045, partials: [[1100, 0.36]] },
+  sub: { type: 'square', decay: 0.04, partials: [[760, 0.16]] },
+};
+
 export function initMetronome(root) {
   const $ = (id) => root.querySelector(id);
 
@@ -51,34 +68,51 @@ export function initMetronome(root) {
     dots.setAttribute('aria-label', tr('metro.bar', { count: beatsPerBar }));
   }
 
+  function click(kind, time) {
+    const voice = VOICES[kind];
+    const c = audioCtx();
+    for (const [freq, gain] of voice.partials) {
+      const osc = c.createOscillator();
+      const env = c.createGain();
+      osc.type = voice.type;
+      osc.frequency.setValueAtTime(freq, time);
+      env.gain.setValueAtTime(0.0001, time);
+      env.gain.exponentialRampToValueAtTime(gain, time + 0.002);
+      env.gain.exponentialRampToValueAtTime(0.0001, time + voice.decay);
+      osc.connect(env).connect(bus);
+      osc.start(time);
+      osc.stop(time + voice.decay + 0.02);
+    }
+  }
+
   function schedule(beatIndex, time) {
     const onBeat = beatIndex % subdiv === 0;
     const beatNumber = Math.floor(beatIndex / subdiv);
-    const accent = onBeat && beatNumber === 0;
-    const freq = accent ? 1600 : onBeat ? 1100 : 760;
-    const gain = accent ? 0.5 : onBeat ? 0.36 : 0.16;
-    const c = audioCtx();
-    const osc = c.createOscillator();
-    const env = c.createGain();
-    osc.type = 'square';
-    osc.frequency.setValueAtTime(freq, time);
-    env.gain.setValueAtTime(0.0001, time);
-    env.gain.exponentialRampToValueAtTime(gain, time + 0.002);
-    env.gain.exponentialRampToValueAtTime(0.0001, time + 0.045);
-    osc.connect(env).connect(bus);
-    osc.start(time);
-    osc.stop(time + 0.06);
+    click(!onBeat ? 'sub' : beatNumber === 0 ? 'accent' : 'beat', time);
     if (onBeat) queue.push({ beat: beatNumber, time });
   }
 
   function scheduler() {
+    if (!bus) return;
     const c = audioCtx();
-    while (nextNoteTime < c.currentTime + SCHEDULE_AHEAD) {
+    // The dots are drawn from requestAnimationFrame, which does not run while the page is
+    // hidden, so drop everything already past except the one that is due: without this the
+    // queue grows for as long as the page stays in the background.
+    while (queue.length > 1 && queue[1].time <= c.currentTime) queue.shift();
+    const ahead = document.visibilityState === 'hidden' ? SCHEDULE_AHEAD_HIDDEN : SCHEDULE_AHEAD;
+    while (nextNoteTime < c.currentTime + ahead) {
       schedule(tick, nextNoteTime);
       nextNoteTime += 60 / bpm / subdiv;
       tick = (tick + 1) % (beatsPerBar * subdiv);
     }
   }
+
+  // Fill the buffer the moment the page goes away, before the browser gets round to slowing
+  // the timer down. Waiting for the next wake-up is too late: it may not come for a second,
+  // and by then the clicks already on the clock have run out.
+  document.addEventListener('visibilitychange', () => {
+    if (running && document.visibilityState === 'hidden') scheduler();
+  });
 
   let raf = null;
   function paint() {
