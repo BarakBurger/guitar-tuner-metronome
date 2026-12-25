@@ -15,6 +15,13 @@
     max-width: 640px; margin-inline: auto;
   }
   h1 { font-size: 21px; margin: 0 0 6px; }
+  /* The nav bar does not follow you onto this page, so without this the only way back
+     is the browser's own back button. */
+  .back {
+    display: inline-block; margin-bottom: 10px; padding: 8px 2px;
+    color: #9A9AA8; text-decoration: none; font-size: 14px;
+  }
+  .back:hover { color: #E8E8EE; }
   h2 { font-size: 15px; margin: 0 0 12px; color: #8A8A95; text-transform: uppercase; letter-spacing: .07em; }
   .tag {
     display: inline-block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
@@ -113,6 +120,8 @@
 </style>
 </head>
 <body>
+
+<a class="back" href="../index.html">&#8592; Back to the tools</a>
 
 <span class="tag">Experiment, not part of the app</span>
 <h1>Strum lab</h1>

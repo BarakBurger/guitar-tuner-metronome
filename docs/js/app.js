@@ -17,6 +17,7 @@ const ICON = {
   riffs: '<path d="M3 6h18"/><path d="M3 10h18"/><path d="M3 14h18"/><path d="M3 18h18"/><circle cx="8" cy="10" r="1.6" fill="currentColor"/><circle cx="15" cy="14" r="1.6" fill="currentColor"/>',
   ear: '<path d="M6 8a6 6 0 1 1 12 0c0 3-2 4-3 6s-1 4-3 4a3 3 0 0 1-3-3"/><path d="M9 9a3 3 0 0 1 5 2"/>',
   chords: '<path d="M4 4v16"/><path d="M9 4v16"/><path d="M15 4v16"/><path d="M20 4v16"/><path d="M4 9h16"/><path d="M4 15h16"/>',
+  strum: '<path d="M5 3v18"/><path d="M10 3v18"/><path d="M14 3v18"/><path d="M19 3v18"/><path d="M3 7l18 10"/><path d="M21 17l-3.6-.4"/><path d="M21 17l-.6-3.4"/>',
 };
 
 const TOOLS = ['tuner', 'metronome', 'riffs', 'ear', 'chords'];
@@ -64,6 +65,27 @@ function buildNav() {
     li.appendChild(a);
     navList.appendChild(li);
   });
+
+  // The strum lab is an unfinished experiment, so it belongs on the website and nowhere else.
+  // isPublicWeb keeps it out of the two shipped apps, which must not offer a lab page to store
+  // reviewers or to anyone who counted the "five tools" in the description. It is a link to its
+  // own page rather than a panel, so it carries no data-tool and show() never marks it current.
+  if (isPublicWeb()) {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.className = 'nav-link';
+    a.href = 'lab/strum.html';
+    a.rel = 'nofollow';
+    a.innerHTML =
+      `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ` +
+      `stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON.strum}</svg>` +
+      `<span>Strum</span>`;
+    li.appendChild(a);
+    navList.appendChild(li);
+  }
+
+  // The bar is a fixed grid, so it has to be told how many columns to cut itself into.
+  navList.dataset.count = String(navList.children.length);
 }
 buildNav();
 
@@ -239,11 +261,6 @@ if (isPublicWeb()) {
     badge.addEventListener('click', (e) => e.preventDefault());
   }
 }
-
-// An unfinished experiment, so it is reachable from the About box on the website and nowhere
-// else. isPublicWeb keeps it out of the two shipped apps, which must not offer a lab page to
-// store reviewers or to anyone who paid attention to "five tools".
-if (isPublicWeb()) document.getElementById('about-lab').hidden = false;
 
 const promo = document.getElementById('promo');
 

@@ -178,6 +178,9 @@ body {
   list-style: none; margin: 0; padding: 0;
   max-width: 560px; margin-inline: auto;
 }
+/* The website carries one extra entry, the strum lab, which the two shipped apps do not have.
+   Without this the sixth item is laid out in a five column grid and wraps onto its own row. */
+.nav-list[data-count="6"] { grid-template-columns: repeat(6, 1fr); }
 
 .nav-link {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
