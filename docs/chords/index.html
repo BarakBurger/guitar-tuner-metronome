@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Look up any guitar chord and see the common open and barre shapes, hear how it sounds, and practise singing its notes back. Free, in your browser, no account.">
+<meta name="theme-color" content="#0A0A0B">
+<title>Guitar Chord Book with Finger Diagrams You Can Hear</title>
+<link rel="canonical" href="https://music.cmein.com/chords/">
+<link rel="preload" href="../fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/righteous-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230A0A0B'/><path d='M12 7v14.2a3.4 3.4 0 1 0 2 3.1V12l7-2v7.2a3.4 3.4 0 1 0 2 3.1V5l-11 2z' fill='%23F5A524'/></svg>">
+</head>
+<body data-tool="chords">
+
+<a class="skip-link" href="#tool-heading" data-i18n="shell.skip">Skip to the tool</a>
+
+<div class="shell">
+
+  <main class="main" id="main">
+    <h1 class="tool-title" id="tool-heading" tabindex="-1" data-i18n="title.chords">Chord book</h1>
+
+    <!-- =========================== CHORDS =========================== -->
+    <section class="panel" id="panel-chords" aria-labelledby="tool-heading">
+      <div class="card">
+        <label class="field">
+          <span class="field-label" data-i18n="chord.search">Search</span>
+          <input type="search" id="chord-search" class="input" autocomplete="off" spellcheck="false"
+                 placeholder="Cmaj7, F#m, Bb7, Asus4" aria-describedby="chord-search-note">
+        </label>
+        <p class="hint" id="chord-search-note" data-i18n="chord.searchhint">Type a chord name, or pick one below. Sharps and flats both work.</p>
+        <p class="error-text" id="chord-search-miss" role="alert" hidden></p>
+
+        <div class="row row-wrap">
+          <label class="field">
+            <span class="field-label" data-i18n="chord.root">Root</span>
+            <select id="chord-root" class="select"></select>
+          </label>
+          <label class="field">
+            <span class="field-label" data-i18n="chord.type">Type</span>
+            <select id="chord-type" class="select"></select>
+          </label>
+        </div>
+        <div class="chord-stage">
+          <div id="chord-diagram"></div>
+          <div class="chord-side">
+            <p class="chord-name" id="chord-name">C major</p>
+            <p class="chord-notes num" id="chord-notes">C E G</p>
+            <button type="button" class="btn btn-quiet" id="chord-play" data-i18n="chord.hear">Hear it</button>
+          </div>
+        </div>
+        <p class="hint" data-i18n="chord.hint">Fingerings are the common open and barre shapes. An x means do not play that string, an o means play it open.</p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title" data-i18n="sing.title">Voice training</h2>
+        <p class="lede" data-i18n="sing.lede">Type the chords you want to work on. One note out of each chord is played, then it listens and tells you how far off your voice is.</p>
+
+        <label class="field">
+          <span class="field-label" data-i18n="sing.chords">Chords</span>
+          <input type="text" id="sing-chords" class="input" value="C Am F G" autocomplete="off"
+                 spellcheck="false" placeholder="C Am F G" aria-describedby="sing-chords-hint">
+        </label>
+        <p class="hint" id="sing-chords-hint" data-i18n="sing.chordshint">Chord names, separated by spaces. A bare letter is the major chord, so C A F G works too.</p>
+
+        <div class="saved">
+          <div class="row row-wrap">
+            <button type="button" class="btn btn-quiet" id="sing-save" data-i18n="saved.save">Save on this device</button>
+            <p class="hint" data-i18n="saved.onlyhere">Saved on this device only. Nothing is uploaded and nothing is sent anywhere.</p>
+          </div>
+          <div class="presets" id="sing-saved-list" aria-label="Sequences saved on this device" data-i18n-attr="aria-label:saved.list"></div>
+          <p class="hint" id="sing-saved-note" role="status" hidden></p>
+        </div>
+
+        <div class="row row-wrap">
+          <label class="field">
+            <span class="field-label" data-i18n="sing.which">Note to sing</span>
+            <select id="sing-degree" class="select"></select>
+          </label>
+          <label class="field">
+            <span class="field-label" data-i18n="sing.range">Your range</span>
+            <select id="sing-voice" class="select"></select>
+          </label>
+        </div>
+
+        <label class="check">
+          <input type="checkbox" id="sing-anyoctave" checked>
+          <span data-i18n="sing.anyoctave">Any octave counts</span>
+        </label>
+
+        <div class="readout" id="sing-readout" data-idle="true">
+          <p class="readout-note" id="sing-target" aria-hidden="true">&mdash;</p>
+          <p class="readout-freq num" id="sing-heard" aria-hidden="true"></p>
+        </div>
+
+        <div class="meter" id="sing-meter" role="img" aria-label="How far your voice is from the note" data-i18n-attr="aria-label:sing.meter">
+          <div class="meter-scale">
+            <span class="tick tick-edge"></span><span class="tick"></span>
+            <span class="tick tick-center"></span>
+            <span class="tick"></span><span class="tick tick-edge"></span>
+          </div>
+          <div class="meter-needle" id="sing-needle"></div>
+          <div class="meter-labels"><span>&minus;50</span><span data-i18n="tuner.cents">cents</span><span>+50</span></div>
+        </div>
+
+        <p class="verdict" id="sing-verdict" aria-live="polite" data-i18n="sing.press">Press Start, listen to the note, then sing it back.</p>
+
+        <div class="row row-center">
+          <button type="button" class="btn btn-primary" id="sing-toggle" data-i18n="sing.start">Start</button>
+          <button type="button" class="btn btn-quiet" id="sing-again" data-i18n="sing.again">Play it again</button>
+          <button type="button" class="btn btn-quiet" id="sing-skip" data-i18n="sing.skip">Skip</button>
+        </div>
+
+        <p class="hint" id="sing-score" aria-live="polite"></p>
+        <p class="error-text" id="sing-error" role="alert" hidden></p>
+        <p class="hint" data-i18n="tuner.privacy">The microphone is read on your device and never leaves it. Nothing is recorded, stored or sent anywhere.</p>
+      </div>
+    </section>
+
+  </main>
+
+</div>
+
+<script type="module" src="../js/app.js"></script>
+</body>
+</html>

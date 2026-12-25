@@ -1,4 +1,5 @@
-// Shell: navigation, routing and the one piece of state the tools share, the reference pitch.
+// Shell: navigation, the page's own identity and the one piece of state the tools share,
+// the reference pitch.
 
 import { initTuner } from './tuner.js';
 import { initMetronome } from './metronome.js';
@@ -10,6 +11,7 @@ import { initRiffs } from './riffs.js';
 import { initChanges } from './changes.js';
 import { LANGUAGES, t as tr, language, setLanguage, translateDom } from './i18n.js';
 import { isPublicWeb } from './platform.js';
+import { renderShell } from './shell.js';
 
 const ICON = {
   tuner: '<path d="M12 3v12.5"/><circle cx="9" cy="18" r="3"/><path d="M12 6l7-2v11.5"/><circle cx="16" cy="15.5" r="3"/>',
@@ -21,6 +23,46 @@ const ICON = {
 };
 
 const TOOLS = ['tuner', 'metronome', 'riffs', 'ear', 'chords'];
+
+// ------------------------------------------------------------------- page
+
+// Every tool is a page of its own at an address of its own. It used to be one page with the
+// other four behind #metronome, #riffs and the rest, and a fragment is not an address: a search
+// engine indexes music.cmein.com and has no way to index, let alone rank, the metronome that
+// lives inside it. One page per tool is also one title, one description and one subject each.
+//
+// The page states which tool it is rather than having it worked out from the path, because the
+// same files answer to four different roots: the domain, Android's https://localhost, iOS's
+// capacitor://localhost and a dev server.
+const tool = TOOLS.includes(document.body.dataset.tool || '') ? document.body.dataset.tool : 'tuner';
+
+// Where each tool lives relative to the site root, and the way back to that root from here.
+// Relative rather than root absolute, for the same four-roots reason.
+const HOME = { tuner: '', metronome: 'metronome/', riffs: 'riffs/', ear: 'ear/', chords: 'chords/' };
+const UP = tool === 'tuner' ? '' : '../';
+const hrefFor = (id) => UP + HOME[id];
+
+// A link or a bookmark made before the split still carries #metronome. Send it where it meant
+// to go rather than dropping it on the tuner. The skip link's own #tool-heading is not a tool,
+// so the lookup leaves it alone. Also on hashchange, because an old link clicked from a page
+// that is already open changes nothing but the fragment and never reloads anything.
+function staleHash() {
+  const id = location.hash.replace('#', '');
+  return id && id !== tool && HOME[id] !== undefined ? id : '';
+}
+const leaving = Boolean(staleHash());
+if (leaving) location.replace(hrefFor(staleHash()));
+window.addEventListener('hashchange', () => {
+  const id = staleHash();
+  if (id) location.replace(hrefFor(id));
+});
+
+const main = document.getElementById('main');
+renderShell(main, UP);
+
+// What the HTML says, which is written for this page and for search. Kept so switching back to
+// English can put it back.
+const PAGE_TITLE = document.title;
 
 // ------------------------------------------------------------ shared state
 
@@ -48,7 +90,6 @@ const setA4 = (next) => {
 // -------------------------------------------------------------------- nav
 
 const navList = document.getElementById('nav-list');
-const heading = document.getElementById('tool-heading');
 
 function buildNav() {
   navList.innerHTML = '';
@@ -56,8 +97,9 @@ function buildNav() {
     const li = document.createElement('li');
     const a = document.createElement('a');
     a.className = 'nav-link';
-    a.href = `#${id}`;
+    a.href = hrefFor(id);
     a.dataset.tool = id;
+    if (id === tool) a.setAttribute('aria-current', 'page');
     a.innerHTML =
       `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ` +
       `stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[id]}</svg>` +
@@ -68,13 +110,13 @@ function buildNav() {
 
   // The strum lab is an unfinished experiment, so it belongs on the website and nowhere else.
   // isPublicWeb keeps it out of the two shipped apps, which must not offer a lab page to store
-  // reviewers or to anyone who counted the "five tools" in the description. It is a link to its
-  // own page rather than a panel, so it carries no data-tool and show() never marks it current.
+  // reviewers or to anyone who counted the "five tools" in the description. It carries no
+  // data-tool, so it is never the current page as far as the rest of the nav is concerned.
   if (isPublicWeb()) {
     const li = document.createElement('li');
     const a = document.createElement('a');
     a.className = 'nav-link';
-    a.href = 'lab/pattern.html';
+    a.href = UP + 'lab/pattern.html';
     a.rel = 'nofollow';
     a.innerHTML =
       `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ` +
@@ -90,71 +132,50 @@ function buildNav() {
 buildNav();
 
 const tools = {};
-let firstPaint = true;
 
-// Which page each tool's controls sit on. The drone shares the tuner page, the chord change
-// trainer shares the riffs page, and the singing trainer shares the chord book page.
-const PAGE_OF = {
-  tuner: 'tuner', drone: 'tuner',
-  metronome: 'metronome',
-  riffs: 'riffs', changes: 'riffs',
-  ear: 'ear', chords: 'chords', sing: 'chords',
-};
-
-function show(id, { focus = true } = {}) {
-  const tool = TOOLS.includes(id) ? id : TOOLS[0];
-
-  TOOLS.forEach((one) => {
-    document.getElementById(`panel-${one}`).hidden = one !== tool;
-  });
-  navList.querySelectorAll('.nav-link').forEach((link) => {
-    if (link.dataset.tool === tool) link.setAttribute('aria-current', 'page');
-    else link.removeAttribute('aria-current');
-  });
-
-  const title = tr('title.' + tool);
-  heading.textContent = title;
-  document.title = `${title} \u00B7 Guitar Tuner & Metronome`;
-
-  // Every tool that makes a sound stops when you leave its page, including the ones whose
-  // sound lasts only a second, because audio scheduled ahead keeps playing otherwise. Two
-  // tools share a page with another, so PAGE_OF says which page each one lives on.
-  // The metronome is the single exception: a click you started on purpose should survive you
-  // flipping to the chord book to look something up.
-  Object.entries(tools).forEach(([toolId, one]) => {
-    if (toolId === 'metronome' || !one || typeof one.stop !== 'function') return;
-    if (PAGE_OF[toolId] !== tool) one.stop();
-  });
-  if (tool === 'tuner' && tools.tuner) tools.tuner.paintA4();
-
-  save({ tool });
-
-  // Screen readers need to be told the page changed; moving focus to the heading does it.
-  if (focus && !firstPaint) heading.focus();
-  firstPaint = false;
+// The title in the HTML is written for this page and for search, so it is left alone on the
+// English site. In any other language the tool's own name is more use than an English title.
+function paintTitle() {
+  document.title = language() === 'en'
+    ? PAGE_TITLE
+    : `${tr('title.' + tool)} \u00B7 Guitar Tuner & Metronome`;
 }
-
-function routeFromHash() {
-  const id = location.hash.replace('#', '');
-  show(TOOLS.includes(id) ? id : (saved.tool || 'tuner'));
-}
-
-window.addEventListener('hashchange', routeFromHash);
 
 // ------------------------------------------------------------------ boot
 
-const main = document.getElementById('main');
-tools.tuner = initTuner(main, getA4, setA4);
-tools.metronome = initMetronome(main);
-tools.drone = initDrone(main, getA4);   // its card lives inside the tuner page
-tools.riffs = initRiffs(main, getA4);
-tools.changes = initChanges(main, getA4);   // its card lives inside the riffs page
-tools.ear = initEar(main, getA4);
-tools.chords = initChords(main, getA4);
-tools.sing = initSing(main, getA4);   // its card lives inside the chord book page
+// Only the tools whose panel is on this page, because the others' controls are not in this
+// document at all and their init would find nothing to wire up. Two pages carry two tools: the
+// drone sits under the tuner and the chord change trainer under the riff trainer, each pair
+// being used in the same sitting.
+const onPage = (id) => Boolean(document.getElementById('panel-' + id));
+
+if (onPage('tuner')) {
+  tools.tuner = initTuner(main, getA4, setA4);
+  tools.drone = initDrone(main, getA4);
+}
+if (onPage('metronome')) tools.metronome = initMetronome(main);
+if (onPage('riffs')) {
+  tools.riffs = initRiffs(main, getA4);
+  tools.changes = initChanges(main, getA4);
+}
+if (onPage('ear')) tools.ear = initEar(main, getA4);
+if (onPage('chords')) {
+  tools.chords = initChords(main, getA4);
+  tools.sing = initSing(main, getA4);
+}
 
 translateDom();
-routeFromHash();
+paintTitle();
+if (tools.tuner) tools.tuner.paintA4();
+
+// The apps open on the tool you were last using, which is what they did when the five shared
+// one page. Never on the website: a visitor who arrived from a search asked for THIS page, and
+// a crawler must not be sent somewhere other than the address it requested.
+if (!leaving && tool === 'tuner' && !isPublicWeb()
+    && saved.tool && saved.tool !== 'tuner' && HOME[saved.tool] !== undefined) {
+  location.replace(hrefFor(saved.tool));
+}
+save({ tool });
 
 // ----------------------------------------------------------------- about
 
@@ -178,7 +199,7 @@ langSelect.addEventListener('change', () => {
   Object.values(tools).forEach((one) => {
     if (one && typeof one.retranslate === 'function') one.retranslate();
   });
-  show(location.hash.replace('#', '') || 'tuner', { focus: false });
+  paintTitle();
 });
 
 document.getElementById('about-btn').addEventListener('click', () => dialog.showModal());
@@ -236,7 +257,7 @@ const STORE_LIVE = { ios: true, android: false };
 const ANALYTICS = { enabled: true, id: 'G-RMYCTZSXJY' };
 
 function startAnalytics() {
-  if (!ANALYTICS.enabled || !isPublicWeb()) return;
+  if (!ANALYTICS.enabled || !isPublicWeb() || leaving) return;
   // The About box says the app has no tracking. That stays true because of the gate above, and
   // this line is what makes the website's own sentence true, so the two move together.
   document.getElementById('about-webcount').hidden = false;

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Practise riffs and chord changes at a tempo you can actually play, then wind it up. Built in exercises, or paste your own tab. Free, in your browser, and your tab stays on your device.">
+<meta name="theme-color" content="#0A0A0B">
+<title>Guitar Riff Trainer: Play Any Tab at the Tempo You Can Manage</title>
+<link rel="canonical" href="https://music.cmein.com/riffs/">
+<link rel="preload" href="../fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/righteous-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230A0A0B'/><path d='M12 7v14.2a3.4 3.4 0 1 0 2 3.1V12l7-2v7.2a3.4 3.4 0 1 0 2 3.1V5l-11 2z' fill='%23F5A524'/></svg>">
+</head>
+<body data-tool="riffs">
+
+<a class="skip-link" href="#tool-heading" data-i18n="shell.skip">Skip to the tool</a>
+
+<div class="shell">
+
+  <main class="main" id="main">
+    <h1 class="tool-title" id="tool-heading" tabindex="-1" data-i18n="title.riffs">Riffs and chord changes</h1>
+
+    <!-- ============================ RIFFS ============================ -->
+    <section class="panel" id="panel-riffs" aria-labelledby="tool-heading">
+      <div class="card">
+        <label class="field">
+          <span class="field-label" data-i18n="riff.exercise">Exercise</span>
+          <select id="riff-select" class="select"></select>
+        </label>
+        <p class="lede" id="riff-about">A chromatic warm up.</p>
+
+        <div class="tab-frame" id="tab-frame">
+          <div class="tab-grid" id="tab-grid" role="img" aria-label="Tablature" data-i18n-attr="aria-label:riff.tab"></div>
+        </div>
+
+        <div class="bpm-block bpm-block-sm">
+          <output class="bpm bpm-sm num" id="riff-bpm-value" for="riff-bpm">80</output>
+          <span class="bpm-unit" data-i18n="metro.bpm">BPM</span>
+        </div>
+        <div class="row row-center">
+          <button type="button" class="step-btn" id="riff-bpm-down" aria-label="Slower by five beats per minute" data-i18n-attr="aria-label:riff.slower">&minus;</button>
+          <label class="slider-wrap">
+            <span class="sr-only">Riff tempo in beats per minute</span>
+            <input type="range" id="riff-bpm" class="slider" min="30" max="240" step="1" value="80">
+          </label>
+          <button type="button" class="step-btn" id="riff-bpm-up" aria-label="Faster by five beats per minute" data-i18n-attr="aria-label:riff.faster">+</button>
+        </div>
+
+        <div class="row row-wrap row-center toggles">
+          <label class="check"><input type="checkbox" id="riff-click" checked> <span data-i18n="riff.click">Metronome click</span></label>
+          <label class="check"><input type="checkbox" id="riff-notes" checked> <span data-i18n="riff.notes">Play the notes</span></label>
+          <label class="check"><input type="checkbox" id="riff-loop" checked> <span data-i18n="riff.loop">Loop</span></label>
+        </div>
+
+        <div class="row row-center">
+          <button type="button" class="btn btn-primary btn-wide" id="riff-play">Play</button>
+        </div>
+        <p class="verdict" id="riff-status" aria-live="polite" data-i18n="riff.pick">Pick an exercise and press Play.</p>
+
+        <details class="own-tab">
+          <summary data-i18n="riff.own">Paste your own tab</summary>
+          <p class="hint">Paste six lines of standard ASCII tab, lowest string last or first, and it will be played at the tempo above. Every note gets the same length, which is what you want for a timing drill. Your tab stays in this browser.</p>
+          <label class="field">
+            <span class="sr-only">Your tab</span>
+            <textarea id="own-tab-text" class="textarea num" rows="7" spellcheck="false"
+              placeholder="e|-----------------|&#10;B|-----------------|&#10;G|-----------------|&#10;D|-----------2-4---|&#10;A|---2-4-5---------|&#10;E|-0---------------|"></textarea>
+          </label>
+          <div class="row row-center">
+            <button type="button" class="btn btn-quiet" id="own-tab-load" data-i18n="riff.usetab">Use this tab</button>
+          </div>
+          <p class="error-text" id="own-tab-error" role="alert" hidden></p>
+        </details>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title" data-i18n="prog.title">Chord changes</h2>
+        <p class="lede" data-i18n="prog.lede">Type a progression and it counts you through it. The next shape stays on
+        screen the whole time, because the change is the part that needs practising, not the chord.</p>
+
+        <label class="field">
+          <span class="field-label" data-i18n="prog.yours">Your chords</span>
+          <input type="text" id="prog-input" class="input" value="Am F C G" autocomplete="off"
+                 spellcheck="false" placeholder="Am F C G">
+        </label>
+        <div class="presets" role="group" aria-label="Common progressions" data-i18n-attr="aria-label:prog.presets">
+          <button type="button" class="preset-btn" data-preset="Am F C G">Am F C G</button>
+          <button type="button" class="preset-btn" data-preset="G D Em C">G D Em C</button>
+          <button type="button" class="preset-btn" data-preset="C A7 Dm G7">C A7 Dm G7</button>
+          <button type="button" class="preset-btn" data-preset="E A B7">E A B7</button>
+        </div>
+
+        <div class="saved">
+          <div class="row row-wrap">
+            <button type="button" class="btn btn-quiet" id="prog-save" data-i18n="saved.save">Save on this device</button>
+            <p class="hint" data-i18n="saved.onlyhere">Saved on this device only. Nothing is uploaded and nothing is sent anywhere.</p>
+          </div>
+          <div class="presets" id="prog-saved-list" aria-label="Sequences saved on this device" data-i18n-attr="aria-label:saved.list"></div>
+          <p class="hint" id="prog-saved-note" role="status" hidden></p>
+        </div>
+        <p class="error-text" id="prog-error" role="alert" hidden></p>
+        <div class="prog-list" id="prog-list" aria-label="The progression" data-i18n-attr="aria-label:prog.list"></div>
+
+        <div class="prog-stage">
+          <div class="prog-slot">
+            <p class="prog-label" data-i18n="prog.now">Now</p>
+            <p class="prog-name" id="prog-now-name">&ndash;</p>
+            <div id="prog-now-diagram"></div>
+          </div>
+          <div class="prog-slot prog-slot-next">
+            <p class="prog-label" data-i18n="prog.next">Next</p>
+            <p class="prog-name" id="prog-next-name">&ndash;</p>
+            <div id="prog-next-diagram"></div>
+          </div>
+        </div>
+        <p class="prog-count num" id="prog-count" aria-live="polite"></p>
+
+        <div class="row row-wrap">
+          <label class="field">
+            <span class="field-label" data-i18n="prog.barseach">Bars on each chord</span>
+            <select id="prog-bars" class="select">
+              <option value="1" selected>1 bar</option>
+              <option value="2">2 bars</option>
+              <option value="4">4 bars</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label" data-i18n="prog.tempo.label">Tempo</span>
+            <span class="stepper">
+              <button type="button" class="step-btn" id="prog-bpm-down" aria-label="Slower by five beats per minute" data-i18n-attr="aria-label:riff.slower">&minus;</button>
+              <output class="stepper-value num" id="prog-bpm-value">70</output>
+              <button type="button" class="step-btn" id="prog-bpm-up" aria-label="Faster by five beats per minute" data-i18n-attr="aria-label:riff.faster">+</button>
+            </span>
+          </label>
+        </div>
+        <label class="slider-wrap">
+          <span class="sr-only">Chord change tempo in beats per minute</span>
+          <input type="range" id="prog-bpm" class="slider" min="30" max="240" step="1" value="70">
+        </label>
+
+        <div class="row row-wrap row-center toggles">
+          <label class="check"><input type="checkbox" id="prog-click" checked> <span data-i18n="riff.click">Metronome click</span></label>
+          <label class="check"><input type="checkbox" id="prog-strum" checked> <span data-i18n="prog.strum">Strum each chord</span></label>
+        </div>
+        <div class="row row-center">
+          <button type="button" class="btn btn-primary btn-wide" id="prog-play">Play</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+</div>
+
+<script type="module" src="../js/app.js"></script>
+</body>
+</html>

@@ -5,6 +5,7 @@ import { t as tr } from './i18n.js';
 import { ensureAudio, audioCtx, createBus, killBus } from './audio.js';
 import { tempoName } from './theory.js';
 import { keepAwake, letSleep } from './wake.js';
+import { readSetting, writeSetting } from './saved.js';
 
 const LOOKAHEAD_MS = 25;    // how often the scheduler wakes up
 const SCHEDULE_AHEAD = 0.12; // how far ahead of the clock it writes clicks
@@ -39,9 +40,9 @@ export function initMetronome(root) {
   const tapBtn = $('#tap-btn');
   const tapHint = $('#tap-hint');
 
-  let bpm = 100;
-  let beatsPerBar = 4;
-  let subdiv = 1;
+  let bpm = Number(readSetting('metroBpm', 100)) || 100;
+  let beatsPerBar = Number(readSetting('metroBeats', 4)) || 4;
+  let subdiv = Number(readSetting('metroSubdiv', 1)) || 1;
   let running = false;
   let timer = null;
   let nextNoteTime = 0;
@@ -55,6 +56,7 @@ export function initMetronome(root) {
     bpmValue.textContent = String(bpm);
     bpmName.textContent = tempoName(bpm);
     if (slider.value !== String(bpm)) slider.value = String(bpm);
+    writeSetting('metroBpm', bpm);
   }
 
   function drawDots() {
@@ -161,12 +163,14 @@ export function initMetronome(root) {
 
   beatsSelect.addEventListener('change', () => {
     beatsPerBar = Number(beatsSelect.value);
+    writeSetting('metroBeats', beatsPerBar);
     drawDots();
     if (running) { stop(); start(); }
   });
 
   subdivSelect.addEventListener('change', () => {
     subdiv = Number(subdivSelect.value);
+    writeSetting('metroSubdiv', subdiv);
     if (running) { stop(); start(); }
   });
 
@@ -185,6 +189,8 @@ export function initMetronome(root) {
     tapHint.textContent = tr('metro.tapset', { count: taps.length });
   });
 
+  beatsSelect.value = String(beatsPerBar);
+  subdivSelect.value = String(subdiv);
   drawDots();
   setBpm(bpm);
 

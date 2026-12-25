@@ -28,6 +28,24 @@ function writeAll(patch) {
   catch { /* private browsing, or storage is off. The app still works, it just forgets. */ }
 }
 
+/**
+ * One remembered setting, and the matching write.
+ *
+ * Each tool is its own page now, so leaving one and coming back is a real page load and
+ * everything the player typed into it is gone. For most controls that is fine, but not for the
+ * ones you set to match the song you are working on: a tempo of 76 is the whole point of
+ * sitting down with the metronome, and finding 100 again on the way back is the app forgetting
+ * the one thing it was told.
+ */
+export function readSetting(key, fallback) {
+  const value = (readAll().settings || {})[key];
+  return value === undefined ? fallback : value;
+}
+
+export function writeSetting(key, value) {
+  writeAll({ settings: { ...(readAll().settings || {}), [key]: value } });
+}
+
 /** Every sequence saved under one slot, newest first. */
 export function listSaved(slot) {
   const bucket = readAll().saved;

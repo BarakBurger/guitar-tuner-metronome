@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Two notes play and you name the distance between them. Five common intervals or all twelve, upwards, downwards or mixed. A free ear trainer that runs in your browser.">
+<meta name="theme-color" content="#0A0A0B">
+<title>Free Interval Ear Trainer for Guitar and Voice</title>
+<link rel="canonical" href="https://music.cmein.com/ear/">
+<link rel="preload" href="../fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/righteous-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230A0A0B'/><path d='M12 7v14.2a3.4 3.4 0 1 0 2 3.1V12l7-2v7.2a3.4 3.4 0 1 0 2 3.1V5l-11 2z' fill='%23F5A524'/></svg>">
+</head>
+<body data-tool="ear">
+
+<a class="skip-link" href="#tool-heading" data-i18n="shell.skip">Skip to the tool</a>
+
+<div class="shell">
+
+  <main class="main" id="main">
+    <h1 class="tool-title" id="tool-heading" tabindex="-1" data-i18n="title.ear">Interval trainer</h1>
+
+    <!-- ========================== EAR TRAINER ========================== -->
+    <section class="panel" id="panel-ear" aria-labelledby="tool-heading">
+      <div class="card">
+        <p class="lede" data-i18n="ear.lede">Two notes play. Name the distance between them.</p>
+
+        <div class="row row-wrap">
+          <label class="field">
+            <span class="field-label" data-i18n="ear.range">Range</span>
+            <select id="ear-range" class="select">
+              <option value="simple" selected data-i18n="ear.easy">Easy: 5 common intervals</option>
+              <option value="all" data-i18n="ear.all">All 12 intervals</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label" data-i18n="ear.direction">Direction</span>
+            <select id="ear-dir" class="select">
+              <option value="up" selected data-i18n="ear.up">Upwards</option>
+              <option value="down" data-i18n="ear.down">Downwards</option>
+              <option value="both" data-i18n="ear.mixed">Mixed</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="row row-center">
+          <button type="button" class="btn btn-primary" id="ear-play" data-i18n="ear.new">New interval</button>
+          <button type="button" class="btn btn-quiet" id="ear-replay" disabled data-i18n="ear.again">Play again</button>
+        </div>
+
+        <div class="answer-grid" id="ear-answers" role="group" aria-label="Your answer" data-i18n-attr="aria-label:ear.answer"></div>
+
+        <p class="verdict" id="ear-feedback" aria-live="polite" data-i18n="ear.start">Press New interval to start.</p>
+        <p class="score num" id="ear-score">0 right out of 0</p>
+      </div>
+    </section>
+
+  </main>
+
+</div>
+
+<script type="module" src="../js/app.js"></script>
+</body>
+</html>

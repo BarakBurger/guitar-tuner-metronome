@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The five tools and the privacy page. The lab pages are deliberately left out: they are
+  unfinished experiments and carry noindex.
+
+  This exists because the navigation bar is built in JavaScript, so a crawler only finds the
+  four new pages after it renders the home page. That usually happens, eventually. A sitemap
+  does not depend on it.
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://music.cmein.com/</loc>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://music.cmein.com/metronome/</loc>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://music.cmein.com/riffs/</loc>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://music.cmein.com/ear/</loc>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://music.cmein.com/chords/</loc>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://music.cmein.com/privacy.html</loc>
+    <priority>0.3</priority>
+  </url>
+</urlset>

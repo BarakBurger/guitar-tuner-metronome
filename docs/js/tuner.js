@@ -10,6 +10,7 @@ import { t as tr } from './i18n.js';
 import { isPublicWeb } from './platform.js';
 import { describePitch, noteLabel, TUNINGS, midiToFreq } from './theory.js';
 import { keepAwake, letSleep } from './wake.js';
+import { readSetting, writeSetting } from './saved.js';
 
 const BUF = 2048;
 const MIN_HZ = 55;    // below the low B of a 5 string bass leaves room to spare
@@ -107,6 +108,11 @@ export function initTuner(root, getA4, setA4) {
     if (keep) select.value = keep;
   }
   fillTunings();
+  // Which tuning you play in does not change between visits, so asking again every time the
+  // page loads is asking a question that already has an answer.
+  const remembered = readSetting('tuning', '');
+  if (remembered && TUNINGS.some((one) => one.id === remembered)) select.value = remembered;
+  select.addEventListener('change', () => writeSetting('tuning', select.value));
 
   function tuning() {
     return TUNINGS.find((t) => t.id === select.value) || TUNINGS[0];

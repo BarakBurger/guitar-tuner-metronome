@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="A free online metronome. Any tempo from 30 to 300 BPM, any number of beats in the bar, subdivisions and tap tempo, with its own sound on beat 1. Runs in your browser, nothing to install.">
+<meta name="theme-color" content="#0A0A0B">
+<title>Free Online Metronome with Tap Tempo, 30 to 300 BPM</title>
+<link rel="canonical" href="https://music.cmein.com/metronome/">
+<link rel="preload" href="../fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/righteous-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230A0A0B'/><path d='M12 7v14.2a3.4 3.4 0 1 0 2 3.1V12l7-2v7.2a3.4 3.4 0 1 0 2 3.1V5l-11 2z' fill='%23F5A524'/></svg>">
+</head>
+<body data-tool="metronome">
+
+<a class="skip-link" href="#tool-heading" data-i18n="shell.skip">Skip to the tool</a>
+
+<div class="shell">
+
+  <main class="main" id="main">
+    <h1 class="tool-title" id="tool-heading" tabindex="-1" data-i18n="title.metronome">Metronome</h1>
+
+    <!-- ========================== METRONOME ========================== -->
+    <section class="panel" id="panel-metronome" aria-labelledby="tool-heading">
+      <div class="card">
+        <div class="bpm-block">
+          <output class="bpm num" id="bpm-value" for="bpm-slider">100</output>
+          <span class="bpm-unit" data-i18n="metro.bpm">BPM</span>
+          <p class="bpm-name" id="bpm-name">Andante</p>
+        </div>
+
+        <div class="row row-center">
+          <button type="button" class="step-btn step-btn-lg" id="bpm-down" aria-label="Slower by one beat per minute" data-i18n-attr="aria-label:metro.slower">&minus;</button>
+          <label class="slider-wrap">
+            <span class="sr-only">Tempo in beats per minute</span>
+            <input type="range" id="bpm-slider" class="slider" min="30" max="300" step="1" value="100">
+          </label>
+          <button type="button" class="step-btn step-btn-lg" id="bpm-up" aria-label="Faster by one beat per minute" data-i18n-attr="aria-label:metro.faster">+</button>
+        </div>
+
+        <div class="beats" id="beat-dots" role="img" aria-label="Beats in the bar" data-i18n-attr="aria-label:metro.bar.label"></div>
+
+        <div class="row row-wrap">
+          <label class="field">
+            <span class="field-label" data-i18n="metro.beats">Beats per bar</span>
+            <select id="beats-select" class="select">
+              <option>1</option><option>2</option><option>3</option>
+              <option selected>4</option><option>5</option><option>6</option>
+              <option>7</option><option>8</option><option>9</option><option>12</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label" data-i18n="metro.subdivision">Subdivision</span>
+            <select id="subdiv-select" class="select">
+              <option value="1" selected data-i18n="metro.quarter">Quarter notes</option>
+              <option value="2" data-i18n="metro.eighth">Eighth notes</option>
+              <option value="3" data-i18n="metro.triplet">Triplets</option>
+              <option value="4" data-i18n="metro.sixteenth">Sixteenth notes</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="row row-center">
+          <button type="button" class="btn btn-primary btn-wide" id="metro-toggle" data-i18n="metro.start">Start</button>
+          <button type="button" class="btn btn-quiet" id="tap-btn" data-i18n="metro.tap">Tap tempo</button>
+        </div>
+        <p class="hint" id="tap-hint" data-i18n="metro.taphint">Tap four times in time to set the tempo.</p>
+      </div>
+    </section>
+
+  </main>
+
+</div>
+
+<script type="module" src="../js/app.js"></script>
+</body>
+</html>
