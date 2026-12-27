@@ -19,7 +19,7 @@ const ICON = {
   riffs: '<path d="M3 6h18"/><path d="M3 10h18"/><path d="M3 14h18"/><path d="M3 18h18"/><circle cx="8" cy="10" r="1.6" fill="currentColor"/><circle cx="15" cy="14" r="1.6" fill="currentColor"/>',
   ear: '<path d="M6 8a6 6 0 1 1 12 0c0 3-2 4-3 6s-1 4-3 4a3 3 0 0 1-3-3"/><path d="M9 9a3 3 0 0 1 5 2"/>',
   chords: '<path d="M4 4v16"/><path d="M9 4v16"/><path d="M15 4v16"/><path d="M20 4v16"/><path d="M4 9h16"/><path d="M4 15h16"/>',
-  strum: '<path d="M5 3v18"/><path d="M10 3v18"/><path d="M14 3v18"/><path d="M19 3v18"/><path d="M3 7l18 10"/><path d="M21 17l-3.6-.4"/><path d="M21 17l-.6-3.4"/>',
+  song: '<circle cx="8" cy="17" r="3"/><path d="M11 17V5l4-1"/><path d="M16.5 8.5a4 4 0 0 1 0 6"/><path d="M19.5 6a8 8 0 0 1 0 11"/>',
 };
 
 const TOOLS = ['tuner', 'metronome', 'riffs', 'ear', 'chords'];
@@ -108,20 +108,20 @@ function buildNav() {
     navList.appendChild(li);
   });
 
-  // The strum lab is an unfinished experiment, so it belongs on the website and nowhere else.
-  // isPublicWeb keeps it out of the two shipped apps, which must not offer a lab page to store
-  // reviewers or to anyone who counted the "five tools" in the description. It carries no
+  // The listening lab is an unfinished experiment, so it belongs on the website and nowhere
+  // else. isPublicWeb keeps it out of the two shipped apps, which must not offer a lab page to
+  // store reviewers or to anyone who counted the "five tools" in the description. It carries no
   // data-tool, so it is never the current page as far as the rest of the nav is concerned.
   if (isPublicWeb()) {
     const li = document.createElement('li');
     const a = document.createElement('a');
     a.className = 'nav-link';
-    a.href = UP + 'lab/pattern.html';
+    a.href = UP + 'lab/song.html';
     a.rel = 'nofollow';
     a.innerHTML =
       `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ` +
-      `stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON.strum}</svg>` +
-      `<span>Strum</span>`;
+      `stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON.song}</svg>` +
+      `<span>Song</span>`;
     li.appendChild(a);
     navList.appendChild(li);
   }
