@@ -40,7 +40,19 @@ const tool = TOOLS.includes(document.body.dataset.tool || '') ? document.body.da
 // Relative rather than root absolute, for the same four-roots reason.
 const HOME = { tuner: '', metronome: 'metronome/', riffs: 'riffs/', ear: 'ear/', chords: 'chords/' };
 const UP = tool === 'tuner' ? '' : '../';
-const hrefFor = (id) => UP + HOME[id];
+
+// A web server turns metronome/ into metronome/index.html. Neither app's WebView does, and
+// Capacitor does something worse than fail: any address without a file extension is answered
+// with the ROOT index.html, whatever folder was asked for. So inside the app a tap on Metro
+// served the tuner, at the address metronome/, where its own stylesheets and scripts resolve
+// one folder too deep and all 404. The tuner again, unstyled, with no way back. Caught on the
+// emulator before the first build with the split in it went to a store.
+//
+// So the file is named wherever the address is not the public web, which covers both apps and
+// a dev server, and left out on the site, where the clean address is the entire reason the
+// five pages exist.
+const PAGE = isPublicWeb() ? '' : 'index.html';
+const hrefFor = (id) => UP + HOME[id] + PAGE;
 
 // A link or a bookmark made before the split still carries #metronome. Send it where it meant
 // to go rather than dropping it on the tuner. The skip link's own #tool-heading is not a tool,
@@ -99,6 +111,13 @@ function buildNav() {
     a.className = 'nav-link';
     a.href = hrefFor(id);
     a.dataset.tool = id;
+    // Record the choice as it is made, not when the next page finishes loading, because the
+    // apps resume on the saved tool and that rule reads this value the moment the tuner page
+    // opens. Saved late, a tap on Tuner from any other tool loaded the tuner, read "you were
+    // last on the metronome" and sent itself straight back: the Tuner tab did nothing at all,
+    // from anywhere. Saved here, the tuner is already the last tool chosen by the time the
+    // page it opens asks the question.
+    a.addEventListener('click', () => save({ tool: id }));
     if (id === tool) a.setAttribute('aria-current', 'page');
     a.innerHTML =
       `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ` +

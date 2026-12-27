@@ -25,3 +25,6 @@ WHAT IT DOES NOT DO
 No account. No adverts. No tracking. No server: everything runs on your phone and it works with no connection at all. The microphone is read on your device, never recorded and never sent anywhere.
 
 Tablature of copyrighted songs needs a licence from the music publisher, so none is included. The exercises are original or out of copyright, and you can paste your own.
+
+ALSO IN A BROWSER
+The same tools run on the web at music.cmein.com, free and without an account, for when you are at a computer rather than your phone.

@@ -22,4 +22,7 @@ No account, no sign in, no ads, no subscription, no in app purchases. The app ru
 
 The riff trainer ships original exercises and traditional music that is out of copyright. Tablature of copyrighted songs needs a licence from the music publisher, so none is included. Paste your own instead.
 
+ALSO IN A BROWSER
+The same tools run on the web at music.cmein.com, free and without an account, for when you are at a computer.
+
 Made by the people behind CMeIn.
