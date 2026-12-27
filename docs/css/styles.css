@@ -312,6 +312,10 @@ body {
 }
 .readout-note sub { font-size: 0.35em; color: var(--text-faint); }
 .readout-freq { font-size: 17px; margin: 0; color: var(--text-faint); letter-spacing: 0.02em; }
+.freq-sign { margin-left: 0.45em; font-weight: 600; }
+.readout[data-state="good"] .freq-sign { color: var(--good); }
+.readout[data-state="near"] .freq-sign { color: var(--warn); }
+.readout[data-state="off"]  .freq-sign { color: var(--bad); }
 
 .meter { position: relative; height: 72px; }
 .meter-scale {

@@ -180,7 +180,11 @@ export function initTuner(root, getA4, setA4) {
     const label = noteLabel(targetMidi);
     readout.dataset.idle = 'false';
     noteEl.innerHTML = `${label.slice(0, -1)}<sub>${label.slice(-1)}</sub>`;
-    freqEl.textContent = `${freq.toFixed(1)} Hz`;
+    // Which side of the note the string is sitting on, right next to the reading: + means
+    // sharp, so the peg comes down, − means flat, so it goes up. The sentence underneath says
+    // the same thing in words, but a sign is read without being read.
+    const sign = cents > 0 ? '+' : cents < 0 ? '\u2212' : '';
+    freqEl.innerHTML = `${freq.toFixed(1)} Hz<span class="freq-sign">${sign}</span>`;
     readout.dataset.state = state;
 
     // The needle is positioned, not transformed: a percentage transform would be a
