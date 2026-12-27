@@ -5,7 +5,7 @@
 // Here the only control is Listen, and pressing it again before the time is up reads what it
 // has so far.
 
-import { detect, cycleOf } from './song.js';
+import { detect, cycleOf, tempo, MIN_BPM, MAX_BPM } from './song.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -116,8 +116,14 @@ function finish() {
   // Let the status paint before the analysis blocks the thread.
   setTimeout(() => {
     let r;
-    try { r = detect(samples, ctx.sampleRate); }
-    catch (err) { setStatus('The reading failed.', String(err && err.message), 'bad'); return; }
+    let beat = null;
+    try {
+      r = detect(samples, ctx.sampleRate);
+      // The beat is read from the same recording but on its own evidence, so a song whose
+      // chords cannot be made out still gets a tempo, and the other way round.
+      beat = tempo(samples, ctx.sampleRate);
+    } catch (err) { setStatus('The reading failed.', String(err && err.message), 'bad'); return; }
+    renderTempo(beat);
     render(r);
   }, 30);
 }
@@ -197,6 +203,71 @@ function render(r) {
     table.appendChild(tr);
   });
   out.appendChild(table);
+}
+
+const TEMPO_WORDS = {
+  good: 'Steady pulse.',
+  shaky: 'Loose. Worth checking against the metronome.',
+  poor: 'Little to go on. There may be no steady beat in what it heard.',
+};
+
+// What comes out of the reader, and what the halve and double buttons have done to it since.
+let shown = null;
+
+function renderTempo(beat) {
+  const card = $('tempo-card');
+  const out = $('tempo');
+  out.textContent = '';
+  if (!beat) {
+    card.hidden = true;
+    shown = null;
+    return;
+  }
+
+  card.hidden = false;
+  shown = { bpm: beat.bpm, confidence: beat.confidence };
+
+  const big = document.createElement('p');
+  big.className = 'bpm';
+  big.id = 'bpm-value';
+  out.appendChild(big);
+
+  const conf = document.createElement('p');
+  conf.className = 'conf';
+  conf.dataset.c = beat.confidence;
+  conf.textContent = TEMPO_WORDS[beat.confidence];
+
+  const row = document.createElement('div');
+  row.className = 'tempo-row';
+  // A song at 80 is also a song at 160 counted twice as fast, and sometimes nothing in the
+  // sound says which one the player is counting. These are for when it picked the other one.
+  [['Half', 0.5], ['Double', 2]].forEach(([label, by]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ghost';
+    b.textContent = label;
+    b.addEventListener('click', () => {
+      const next = shown.bpm * by;
+      if (next < MIN_BPM || next > MAX_BPM) return;
+      shown.bpm = next;
+      paintBpm();
+    });
+    row.appendChild(b);
+  });
+
+  out.appendChild(row);
+  out.appendChild(conf);
+  paintBpm();
+}
+
+function paintBpm() {
+  const el = $('bpm-value');
+  if (!el || !shown) return;
+  el.innerHTML = `${Math.round(shown.bpm)}<span class="bpm-unit">BPM</span>`;
+  [...document.querySelectorAll('.tempo-row button')].forEach((b, i) => {
+    const next = shown.bpm * (i === 0 ? 0.5 : 2);
+    b.disabled = next < MIN_BPM || next > MAX_BPM;
+  });
 }
 
 $('listen').addEventListener('click', listen);
