@@ -102,35 +102,20 @@ agreement and the tax and banking forms in App Store Connect. A "support us" lin
 payment page is the version that gets a build rejected. Google Play's position was not checked,
 because Apple's is the binding one if the same build ships to both.
 
-## ITMS-90725, the SDK deadline
+## ITMS-90725, the SDK deadline: cleared on 27 December 2026
 
-Every upload since 1.5 comes back with this warning, and it is only a warning today:
+Every upload from 1.5 to 1.8 came back with this warning, because this Mac built with the iOS
+26.5 SDK and Apple wants the iOS 27 SDK from April 2027. It was never a build setting, a
+deployment target or a Capacitor option: the SDK is whatever the installed Xcode ships.
 
-> This app was built with the iOS 26.5 SDK. Starting April 2027, iOS and iPadOS apps must be
-> built with the iOS 27 SDK or later, included in Xcode 27 or later, in order to be uploaded
-> to App Store Connect or submitted for distribution.
+**It is fixed.** The Mac now runs macOS 27.3 with Xcode 27.3 and the iOS 27.3 SDK, so the gate
+in `tools/ios-release.sh` opened by itself and 1.9 (7) uploaded on 27 December 2026 with no
+ITMS-90725 mail back, the first clean upload this app has had.
 
-There is nothing to change in the project. It is not a build setting, a deployment target or a
-Capacitor option: the SDK is whatever the installed Xcode ships. This Mac has Xcode 26.6 and
-exactly one iOS SDK, 26.5, which is why the warning appears.
-
-**It is fixed by upgrading the Mac, and 1.7 is the last release that may go out without it.**
-`tools/ios-release.sh` now refuses to archive at all while the iOS SDK is older than 27, so the
-next version cannot ship with this quietly a fourth time. The escape hatch is
-`--allow-old-sdk`, and using it means another one of these mails.
-
-Two steps, in this order, both Barak's:
-
-1. **macOS 26.6 or later.** Apple's Xcode 27 release notes say it outright: "Xcode 27 requires a
-   Mac running macOS Tahoe 26.6 or later." This Mac is on 26.5, which is why Xcode 27 cannot be
-   installed yet. `softwareupdate --list-full-installers` offers Tahoe up to 26.7.4 and macOS 27
-   up to 27.3; **26.7.4 is enough** and is the smaller change of the two.
-2. **Xcode 27.** It ships the iOS 27 SDK, and it installs on Apple silicon only, which this Mac
-   is (arm64). Xcode.app is about 4 GB on disk here and there were 50 GB free when this was
-   written, so space is not the problem; the macOS version is.
-
-Afterwards `xcodebuild -showsdks` lists iOS 27, the gate in the release script opens by itself,
-and the next upload is clean.
+The gate stays in the script. It costs nothing while the SDK is current, and it is the thing
+that stops a future Mac, or a future deadline, from letting four more releases go out with a
+warning nobody reads. `tools/ios-release.sh --check` prints the Xcode, SDK and macOS versions
+and builds nothing.
 
 The App Store Connect API key in use for uploads is `W44Q6TH4J2` (cmein-ios-admin), issuer
 `36f34a24-6778-4897-bebe-707160b088da`, and the private key is in
